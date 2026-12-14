@@ -1735,7 +1735,10 @@ void additionalButtonLoop() {
           if ( ((additionalButtonType[i] == INPUT_PULLUP) && (additionalButtonRead[i] == LOW)) 
               || ((additionalButtonType[i] == INPUT) && (additionalButtonRead[i] == HIGH)) ) {
             debug_print("Additional Button Pressed: "); debug_print(i); debug_print(" pin:"); debug_print(additionalButtonPin[i]); debug_print(" action:"); debug_println(additionalButtonActions[i]); 
-            if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0) { // only process if there are locos acquired
+            // only presses are blocked. releases always pass, so a function held while Guest Mode is activated can't stick on
+            if (guestModeActive && !guestModeAllowsAdditionalButton(additionalButtonPin[i])) {
+              debug_println("Additional Button blocked by Guest Mode");
+            } else if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0) { // only process if there are locos acquired
               doDirectAdditionalButtonCommand(i,true);
             } else { // check for actions not related to a loco
               int buttonAction = additionalButtonActions[i];
@@ -1838,6 +1841,19 @@ void doLabeledButton(bool pressed, int functionIndex) {
   }
 }
 
+
+// is this additional button allowed to work while Guest Mode is active?
+bool guestModeAllowsAdditionalButton(int pin) {
+#ifdef GUEST_MODE_ALLOWED_BUTTON_PINS
+  const int allowedPins[] = GUEST_MODE_ALLOWED_BUTTON_PINS;
+  for (int allowedPin : allowedPins) {
+    if (allowedPin == pin) return true;
+  }
+  return false;
+#else
+  return true;  // no list defined, so all additional buttons are allowed
+#endif
+}
 
 //guest mode detection logic
 bool guestModeButtonsCheck() {

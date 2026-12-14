@@ -675,3 +675,9 @@
 // optionally allow access to the other throttles (NEXT_THROTTLE)
 // defaults to false
 // #define GUEST_MODE_ALLOW_NEXT_THROTTLE true
+
+// optionally limit which 'additional buttons' work in guest mode. List their pin numbers.
+// If not defined, all additional buttons work.  Use {-1} to block all of them.
+// The buttons used to activate/deactivate guest mode can always do that, listed or not.
+// A NEXT_THROTTLE button also needs GUEST_MODE_ALLOW_NEXT_THROTTLE
+// #define GUEST_MODE_ALLOWED_BUTTON_PINS {5,15}
