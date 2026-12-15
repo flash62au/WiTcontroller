@@ -696,22 +696,54 @@ void browseSsids() { // show the found SSIDs
     writeOledArray(false, false, true, true);
     delay(2000);
   } else {
-    for (int thisSsid = 0; thisSsid < numSsids; thisSsid++) {
+    // go through the scan results strongest signal first, so the list is shown strongest first,
+    // and if there are more networks than the list can hold, the weakest are the ones left out
+    int *scanOrder = new int[numSsids];
+    for (int i=0; i<numSsids; i++) {
+      int j = i;
+      while ( (j>0) && (WiFi.RSSI(scanOrder[j-1]) < WiFi.RSSI(i)) ) {
+        scanOrder[j] = scanOrder[j-1];
+        j--;
+      }
+      scanOrder[j] = i;
+    }
+
+    for (int n = 0; n < numSsids; n++) {
+      int thisSsid = scanOrder[n];
+      String thisSsidName = WiFi.SSID(thisSsid);
+
       /// remove duplicates (repeaters and mesh networks)
       bool found = false;
-      for (int i=0; i<foundSsidsCount && i<maxFoundSsids; i++) {
-        if (WiFi.SSID(thisSsid) == foundSsids[i]) {
+      for (int i=0; i<foundSsidsCount; i++) {
+        if (thisSsidName == foundSsids[i]) {
           found = true;
           break;
         }
       }
-      if (!found) {
-        foundSsids[foundSsidsCount] = WiFi.SSID(thisSsid);
-        foundSsidRssis[foundSsidsCount] = WiFi.RSSI(thisSsid);
-        foundSsidsOpen[foundSsidsCount] = (WiFi.encryptionType(thisSsid) == 7) ? true : false;
+      if (found) continue;
+
+      int position = -1;
+      if (foundSsidsCount < maxFoundSsids) {
+        position = foundSsidsCount;
         foundSsidsCount++;
+      } else if (isConfiguredSsid(thisSsidName)) {
+        // the list is full, but always keep networks from config_network.h.  Replace the weakest that isn't one of them
+        for (int i=foundSsidsCount-1; i>=0; i--) {
+          if (!isConfiguredSsid(foundSsids[i])) {
+            position = i;
+            break;
+          }
+        }
+      }
+      if (position >= 0) {
+        foundSsids[position] = thisSsidName;
+        foundSsidRssis[position] = WiFi.RSSI(thisSsid);
+        foundSsidsOpen[position] = (WiFi.encryptionType(thisSsid) == 7) ? true : false;
       }
     }
+    delete[] scanOrder;
+    debug_print("browseSsids(): "); debug_print(numSsids); debug_print(" scan results, ");
+    debug_print(foundSsidsCount); debug_println(" networks kept");
     for (int i=0; i<foundSsidsCount; i++) {
       debug_println(foundSsids[i]);      
     }
@@ -742,14 +774,24 @@ void browseSsids() { // show the found SSIDs
 void selectSsidFromFound(int selection) {
   debug_print("selectSsid() "); debug_println(selection);
 
-  if ((selection>=0) && (selection < maxFoundSsids)) {
-    ssidConnectionState = CONNECTION_STATE_SELECTED;
-    selectedSsid = foundSsids[selection];
-    getSsidPasswordAndWitIpForFound();
+  if ((selection<0) || (selection >= foundSsidsCount)) {  // nothing shown at that position
+    debug_println("selectSsidFromFound(): no network at that position. Ignored");
+    return;
   }
+  ssidConnectionState = CONNECTION_STATE_SELECTED;
+  selectedSsid = foundSsids[selection];
+  getSsidPasswordAndWitIpForFound();
   if (selectedSsidPassword=="") {
     ssidConnectionState = CONNECTION_STATE_PASSWORD_ENTRY;
   }
+}
+
+// is this network listed in config_network.h?
+bool isConfiguredSsid(String ssid) {
+  for (int i = 0; i < maxSsids; i++) {
+    if (ssid == ssids[i]) return true;
+  }
+  return false;
 }
 
 void getSsidPasswordAndWitIpForFound() {
@@ -1024,7 +1066,7 @@ void browseWitService() {
   }
   
 
-  foundWitServersCount = noOfWitServices;
+  foundWitServersCount = (noOfWitServices < maxFoundWitServers) ? noOfWitServices : maxFoundWitServers;  // only room for this many
   if (noOfWitServices > 0) {
     for (int i = 0; ((i < noOfWitServices) && (i<maxFoundWitServers)); ++i) {
       foundWitServersNames[i] = MDNS.hostname(i);
@@ -3699,7 +3741,7 @@ void writeOledFoundSSids(String soFar) {
   keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
   if (soFar == "") { // nothing entered yet
     clearOledArray();
-    for (int i=0; i<5 && i<foundSsidsCount; i++) {
+    for (int i=0; i<5 && ((page*5)+i)<foundSsidsCount; i++) {  // only networks found in this scan
       if (foundSsids[(page*5)+i].length()>0) {
         oledText[i] = String(i) + ": " + foundSsids[(page*5)+i] + "   (" + foundSsidRssis[(page*5)+i] + ")" ;
       }
