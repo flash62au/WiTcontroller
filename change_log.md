@@ -7,6 +7,10 @@
 
 ## Versions
 
+### V1.124 (2026-12-14)
+
+- Added GUEST_MODE_ALLOWED_BUTTON_PINS to limit which additional buttons work in guest mode. All are allowed if it is not defined.
+
 ### V1.123 (2026-11-24)
 
 - don't show the direct action list at the end of the function list.

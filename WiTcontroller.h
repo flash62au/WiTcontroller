@@ -138,6 +138,7 @@ void additionalButtonLoop(void);
 
 void doLabeledButton(bool, int);
 bool guestModeButtonsCheck(void);
+bool guestModeAllowsAdditionalButton(int);
 
 void setup(void);
 void loop(void);
