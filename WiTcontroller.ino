@@ -3436,9 +3436,12 @@ void changeNumberOfThrottles(bool increase) {
     if (maxThrottles<1) {   /// can't have less than 1
       maxThrottles = 1;
     } else {
-      releaseAllLocos(maxThrottles+1);
+      // throttles are numbered from 0, so the one being removed is now number maxThrottles
+      debug_print("changeNumberOfThrottles(): now "); debug_print(maxThrottles);
+      debug_print(", releasing throttle "); debug_println(maxThrottles+1);
+      releaseAllLocos(maxThrottles);
       if (currentThrottleIndex>=maxThrottles) {
-        nextThrottle();
+        throttle(0);  // not nextThrottle(), which Guest Mode can block
       }
     }
   }
