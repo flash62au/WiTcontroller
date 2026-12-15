@@ -2477,8 +2477,11 @@ void doKeyPress(char key, bool pressed) {
         switch (key){
           case '0': case '1': case '2': case '3': case '4': 
           case '5': case '6': case '7': case '8': case '9':
-            if ( (key-'0') <= wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) {
+            if ( ((key-'0') > 0) // can't change lead
+            && ((key-'0') < wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) ) {  // positions are numbered from 0
               selectEditConsistList(key - '0');
+            } else {
+              debug_print("Edit Consist: no loco that can be changed at position "); debug_print(key); debug_println(". Ignored");
             }
             break;
           case '*':  // cancel
@@ -2937,8 +2940,10 @@ void doMenuCommand(char menuItem) {
         char key = menuCommand.charAt(startAt);
         if (menuCommand.length()>startAt) {
           if ( ((key-'0') > 0) // can't change lead
-          && ((key-'0') <= wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) ) {
+          && ((key-'0') < wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) ) {  // positions are numbered from 0
             selectEditConsistList(key - '0');
+          } else {
+            debug_print("Edit Consist: no loco that can be changed at position "); debug_print(key); debug_println(". Ignored");
           }
           writeOledSpeed();
         } else {
@@ -3259,10 +3264,12 @@ void releaseOneLoco(int multiThrottleIndex, String loco) {
 void releaseOneLocoByIndex(int multiThrottleIndex, int index) {
   debug_print("releaseOneLocoByIndex(): "); debug_print(multiThrottleIndex); debug_print(": "); debug_println(index);
   char multiThrottleIndexChar = getMultiThrottleChar(multiThrottleIndex);
-  if (index <= wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar)) {
+  if ( (index >= 0) && (index < wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar)) ) {  // positions are numbered from 0
     String loco = wiThrottleProtocol.getLocomotiveAtPosition(multiThrottleIndexChar, index);
     wiThrottleProtocol.releaseLocomotive(multiThrottleIndexChar, loco);
     resetFunctionLabels(multiThrottleIndex);
+  } else {
+    debug_print("releaseOneLocoByIndex(): no loco at position "); debug_print(index); debug_println(". Ignored");
   }
   debug_println("releaseOneLocoByIndex(): end");
 }
