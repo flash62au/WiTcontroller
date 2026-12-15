@@ -696,19 +696,32 @@ void browseSsids() { // show the found SSIDs
     writeOledArray(false, false, true, true);
     delay(2000);
   } else {
-    // with SORT_WIFI_NETWORKS, go through the scan results strongest signal first, so the list is shown
-    // strongest first.  Otherwise use them in the order the scan returned them
+    // with SORT_WIFI_NETWORKS, go through the scan results with networks from config_network.h first,
+    // in the order they are listed there, then the rest strongest signal first.
+    // Otherwise use them in the order the scan returned them
     int *scanOrder = new int[numSsids];
+    #ifdef SORT_WIFI_NETWORKS
+      int *configRank = new int[numSsids];  // position in config_network.h, or maxSsids if not in it
+      for (int i=0; i<numSsids; i++) {
+        configRank[i] = configuredSsidIndex(WiFi.SSID(i));
+        if (configRank[i] < 0) configRank[i] = maxSsids;
+      }
+    #endif
     for (int i=0; i<numSsids; i++) {
       int j = i;
       #ifdef SORT_WIFI_NETWORKS
-        while ( (j>0) && (WiFi.RSSI(scanOrder[j-1]) < WiFi.RSSI(i)) ) {
+        while ( (j>0) 
+          && ( (configRank[i] < configRank[scanOrder[j-1]]) 
+            || ( (configRank[i] == configRank[scanOrder[j-1]]) && (WiFi.RSSI(i) > WiFi.RSSI(scanOrder[j-1])) ) ) ) {
           scanOrder[j] = scanOrder[j-1];
           j--;
         }
       #endif
       scanOrder[j] = i;
     }
+    #ifdef SORT_WIFI_NETWORKS
+      delete[] configRank;
+    #endif
 
     for (int n = 0; n < numSsids; n++) {
       int thisSsid = scanOrder[n];
@@ -794,12 +807,17 @@ void selectSsidFromFound(int selection) {
   }
 }
 
+// position of this network in config_network.h, or -1 if it isn't listed there
+int configuredSsidIndex(String ssid) {
+  for (int i = 0; i < maxSsids; i++) {
+    if (ssid == ssids[i]) return i;
+  }
+  return -1;
+}
+
 // is this network listed in config_network.h?
 bool isConfiguredSsid(String ssid) {
-  for (int i = 0; i < maxSsids; i++) {
-    if (ssid == ssids[i]) return true;
-  }
-  return false;
+  return (configuredSsidIndex(ssid) >= 0);
 }
 
 void getSsidPasswordAndWitIpForFound() {

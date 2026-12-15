@@ -1149,7 +1149,7 @@ To do a Fast Scan for SSIDs, uncomment or add the line above in your ``config_ne
 
 ``#define SORT_WIFI_NETWORKS true``
 
-The 'found' SSIDs will not be sorted by default (from version v1.98). They are listed in the order the scan returns them. To list them by signal strength, strongest first, uncomment or add the line above in your ``config_network.h``. By default this option is disabled.
+The 'found' SSIDs will not be sorted by default (from version v1.98). They are listed in the order the scan returns them. To sort them, uncomment or add the line above in your ``config_network.h``. SSIDs listed in your ``config_network.h`` are then shown first, in the order they are listed there, followed by the rest by signal strength, strongest first. By default this option is disabled.
 
 Up to 60 'found' SSIDs are listed. If more are found, the weakest are left out, whether or not they are sorted. SSIDs listed in your ``config_network.h`` are always kept.
 
