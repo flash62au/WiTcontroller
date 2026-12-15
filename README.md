@@ -1056,6 +1056,10 @@ Optionally allow access to the other throttles (NEXT_THROTTLE). Defaults to fals
 
 ``#define GUEST_MODE_ALLOW_NEXT_THROTTLE true``
 
+Optionally limit which *additional buttons* work in guest mode, by listing their pin numbers. If not defined, all *additional buttons* work. Use ``{-1}`` to block all of them. The activation/deactivation buttons can always do that, listed or not. A NEXT_THROTTLE button also needs ``GUEST_MODE_ALLOW_NEXT_THROTTLE``.
+
+``#define GUEST_MODE_ALLOWED_BUTTON_PINS {5,15}``
+
 Note: Holding the guest mode activation mode buttons can currently be problematic if you have assigned custom menu commands (see below) to those buttons.  I am working on a solution for that.
 
 <hr style="height: 1px;">

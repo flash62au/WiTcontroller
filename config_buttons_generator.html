@@ -235,7 +235,8 @@
       ["GUEST_MODE_LED_PIN","select",gpiosPlusNone,"Guest mode LED GPIO"],
       ["GUEST_MODE_HOLD_DURATION","number",null,"Guest mode Hold Duration (milliseconds)"], ["GESTURE_PARTNER_WINDOW","number",null,"Guest gesture window (milliseconds)"],
       ["GUEST_MODE_ALLOW_DIRECT_KEYBOARD_COMMANDS","select",bools,"Allow Direct Keypad Commands in guest mode"],
-      ["GUEST_MODE_ALLOW_NEXT_THROTTLE","select",bools,"Allow changing throttles in guest mode"]
+      ["GUEST_MODE_ALLOW_NEXT_THROTTLE","select",bools,"Allow changing throttles in guest mode"],
+      ["GUEST_MODE_ALLOWED_BUTTON_PINS","text",null,"Additional Buttons allowed in guest mode (GPIO list)"]
     ]}
   ];
 
@@ -313,6 +314,7 @@
     
     GUEST_MODE_PIN_1: "Both GPIOs must have values",
     GUEST_MODE_PIN_2: "Both GPIOs must have values",
+    GUEST_MODE_ALLOWED_BUTTON_PINS: "GPIO numbers of the Additional Buttons that work in guest mode, separated by commas e.g. 5,15. -1 disables all.",
 
     KEYPAD_KEYS: "Enter one row per keypad row, using the same order as the physical keys.",
 
@@ -471,7 +473,8 @@
     GUEST_MODE_HOLD_DURATION:"1000",
     GESTURE_PARTNER_WINDOW:"250", 
     GUEST_MODE_ALLOW_DIRECT_KEYBOARD_COMMANDS:"false", 
-    GUEST_MODE_ALLOW_NEXT_THROTTLE:"false"
+    GUEST_MODE_ALLOW_NEXT_THROTTLE:"false",
+    GUEST_MODE_ALLOWED_BUTTON_PINS:"all buttons"
   };
   for (let i = 0; i < 10; i++) {
     defaultValues[`CHOSEN_KEYPAD_${i}_DISPLAY_NAME`] = `${i} ${["Lights","Bell","Horn","F3","F4","Nxt Ttl","X Spd","Rev","Estop","Fwd"][i]}`;
@@ -876,6 +879,7 @@
   const arrayDefines = /^(KEYPAD_(KEYS|ROW_PINS|COLUMN_PINS)|ADDITIONAL_BUTTONS_(PINS|TYPE)|NEW_ADDITIONAL_BUTTON_(ACTIONS|LATCHING|PIN|TYPE)|THROTTLE_POT_(NOTCH_VALUES|NOTCH_SPEEDS)|FUNCTION_SEARCH_(LABELS|IDS))$/;
   const stringDefines = /^(CUSTOM_COMMAND_|CUSTOM_MENU_SELECT_COMMAND_|STARTUP_COMMAND_|CHOSEN_KEYPAD_[0-9]+_DISPLAY_NAME$|F[0-2]_LABEL$|CONSIST_SPACE_BETWEEN_LOCOS$|CUSTOM_APPNAME$)/;
   function formatValue(name, value) {
+    if (name === "GUEST_MODE_ALLOWED_BUTTON_PINS") return `{${value.replace(/[{}]/g, "").trim()}}`;
     if (stringDefines.test(name) && !/^".*"$/.test(value)) return `"${value.replaceAll('"', '\\"')}"`;
     <!-- if (arrayDefines.test(name) && !/^\{.*\}$/.test(value)) return `{${value}}`; -->
     if (arrayDefines.test(name) && !/^\{.*\}$/.test(value)) return `${value}`;
