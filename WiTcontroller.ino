@@ -475,6 +475,11 @@ class MyDelegate : public WiThrottleProtocolDelegate {
       debug_print("Received Fn: "); debug_print(func); debug_print(" State: "); debug_println( (state) ? "True" : "False" );
       int multiThrottleIndex = getMultiThrottleIndex(multiThrottle);
 
+      if (func >= MAX_FUNCTIONS) {  // servers can report functions above F31, but there is no room to store them
+        debug_print("Received Fn: function "); debug_print(func); debug_println(" is not supported (0-31). Ignored");
+        return;
+      }
+
       if (functionStates[multiThrottleIndex][func] != state) {
         functionStates[multiThrottleIndex][func] = state;
         displayUpdateFromWit(multiThrottleIndex);
@@ -3335,6 +3340,10 @@ void doFunction(int multiThrottleIndex, int functionNumber, bool pressed) {
 void doFunction(int multiThrottleIndex, int functionNumber, bool pressed, bool force) {
   char multiThrottleIndexChar = getMultiThrottleChar(multiThrottleIndex);
   debug_print("doFunction(): multiThrottleIndex "); debug_println(multiThrottleIndex);
+  if ( (functionNumber < 0) || (functionNumber >= MAX_FUNCTIONS) ) {
+    debug_print("doFunction(): function "); debug_print(functionNumber); debug_println(" is not supported (0-31)");
+    return;
+  }
   if (wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar)>0) {
     if (force) {
       doFunctionWhichLocosInConsist(multiThrottleIndex, functionNumber, true, force);
@@ -3362,6 +3371,10 @@ void doFunctionWhichLocosInConsist(int multiThrottleIndex, int functionNumber, b
 }
 void doFunctionWhichLocosInConsist(int multiThrottleIndex, int functionNumber, bool pressed, bool force) {
   char multiThrottleIndexChar = getMultiThrottleChar(multiThrottleIndex);
+  if ( (functionNumber < 0) || (functionNumber >= MAX_FUNCTIONS) ) {
+    debug_print("doFunctionWhichLocosInConsist(): function "); debug_print(functionNumber); debug_println(" is not supported (0-31)");
+    return;
+  }
   if (functionFollow[multiThrottleIndex][functionNumber]==CONSIST_LEAD_LOCO) {
     wiThrottleProtocol.setFunction(multiThrottleIndexChar, "", functionNumber, pressed, force);
   } else {  // at the momemnt the only other option in CONSIST_ALL_LOCOS
