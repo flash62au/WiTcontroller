@@ -145,6 +145,7 @@ int foundWitServersPorts[maxFoundWitServers];
 String foundWitServersNames[maxFoundWitServers];
 int foundWitServersCount = 0;
 bool autoConnectToFirstDefinedServer = AUTO_CONNECT_TO_FIRST_DEFINED_SERVER;
+bool autoConnectToAnyDefinedServer = AUTO_CONNECT_TO_ANY_DEFINED_SERVER;
 bool autoConnectToFirstWiThrottleServer = AUTO_CONNECT_TO_FIRST_WITHROTTLE_SERVER;
 int outboundCmdsMininumDelay = OUTBOUND_COMMANDS_MINIMUM_DELAY;
 bool commandsNeedLeadingCrLf = SEND_LEADING_CR_LF_FOR_COMMANDS;
@@ -780,12 +781,23 @@ void browseSsids() { // show the found SSIDs
     keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
     ssidConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
 
-    if ((foundSsidsCount>0) && (autoConnectToFirstDefinedServer)) {
+    // AUTO_CONNECT_TO_ANY_DEFINED_SERVER: connect to the first network in config_network.h that was found
+    // AUTO_CONNECT_TO_FIRST_DEFINED_SERVER: connect only to the first network in config_network.h
+    // ANY does everything FIRST does, so it takes precedence if both are set
+    if ( (autoConnectToAnyDefinedServer) && (autoConnectToFirstDefinedServer) ) {
+      debug_println("browseSsids(): AUTO_CONNECT_TO_ANY_DEFINED_SERVER is set, so AUTO_CONNECT_TO_FIRST_DEFINED_SERVER is ignored");
+    }
+    int ssidsToTry = (autoConnectToAnyDefinedServer) ? maxSsids : ((autoConnectToFirstDefinedServer) ? 1 : 0);
+    bool autoConnecting = false;
+    for (int c=0; (c<ssidsToTry) && (!autoConnecting); c++) {
       for (int i=0; i<foundSsidsCount; i++) { 
-        if (foundSsids[i] == ssids[0]) {
+        if (foundSsids[i] == ssids[c]) {
+          debug_print("browseSsids(): auto connecting to: "); debug_println(foundSsids[i]);
           ssidConnectionState = CONNECTION_STATE_SELECTED;
           selectedSsid = foundSsids[i];
           getSsidPasswordAndWitIpForFound();
+          autoConnecting = true;
+          break;
         }
       }
     }

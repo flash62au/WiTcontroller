@@ -91,6 +91,7 @@
     ENFORCED_COUNTRY_CODE: "false",
     SSID_CONNECTION_TIMEOUT: "10000",
     AUTO_CONNECT_TO_FIRST_DEFINED_SERVER: "false",
+    AUTO_CONNECT_TO_ANY_DEFINED_SERVER: "false",
     AUTO_CONNECT_TO_FIRST_WITHROTTLE_SERVER: "false",
     OUTBOUND_COMMANDS_MINIMUM_DELAY: "50",
     SEND_LEADING_CR_LF_FOR_COMMANDS: "true",
@@ -120,6 +121,7 @@
 
   const wifiConnectionFields = [
     ["AUTO_CONNECT_TO_FIRST_DEFINED_SERVER", "checkbox", "Auto-connect to the first defined server", "If Enabled, WiTcontroller will automatically connect to SSID_1 defined above"],
+    ["AUTO_CONNECT_TO_ANY_DEFINED_SERVER", "checkbox", "Auto-connect to any defined server", "If Enabled, WiTcontroller will automatically connect to the first of the SSIDs defined above, in order, that it finds. This takes precedence over 'Auto-connect to the first defined server'"],
     ["AUTO_CONNECT_TO_FIRST_WITHROTTLE_SERVER", "checkbox", "Auto-connect to the first discovered WiThrottle server", "If Enabled, WiTcontroller will automatically connect to the first discovered WiThrottle server, after you connect to an SSID"]
   ];
 

@@ -1141,6 +1141,20 @@ Note: Custom menu commands are fully disabled in guest mode.
 
 <hr style="height: 1px;">
 
+### Automatic connection to a WiFi network
+
+``#define AUTO_CONNECT_TO_FIRST_DEFINED_SERVER true``
+
+After the WiFi scan, automatically connect to the first SSID listed in your ``config_network.h``, if it is found. Otherwise the list of found SSIDs is shown. By default this option is disabled.
+
+``#define AUTO_CONNECT_TO_ANY_DEFINED_SERVER true``
+
+After the WiFi scan, automatically connect to the first of the SSIDs listed in your ``config_network.h``, in the order they are listed, that is found. For example, if the first SSID isn't in range but the second is, it connects to the second. If none is found, the list of found SSIDs is shown. This includes what ``AUTO_CONNECT_TO_FIRST_DEFINED_SERVER`` does, and takes precedence over it if both are set. By default this option is disabled.
+
+Neither option applies if ``BYPASS_WIFI_SCAN_ON_STARTUP`` is enabled, because there is no scan to find which SSIDs are in range.
+
+<hr style="height: 1px;">
+
 ### WiFi Scanning options
 
 ``#define USE_FAST_WIFI_SCAN_METHOD true``
