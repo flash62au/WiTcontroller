@@ -7,7 +7,7 @@ Fixes to `WiTcontroller.ino` found in a code review in December 2026. Each fix i
 | 1 | [Remembering typed-in Wi-Fi passwords](#1-remembering-typed-in-wi-fi-passwords) | Tested OK |
 | 2 | [Function numbers above 31](#2-function-numbers-above-31) | Tested OK |
 | 3 | [Reducing the number of throttles](#3-reducing-the-number-of-throttles) | Tested OK |
-| 4 | [Steal requests](#4-steal-requests) | Deferred: not testable on DCC-EX, no code changed |
+| 4 | [Steal requests](#4-steal-requests-for-discussion-with-the-developer) | Working as is. No code change; latent issue noted for the developer |
 | 5 | [Screen elements that never appear](#5-screen-elements-that-never-appear) | Tested OK |
 | 6 | [Lists of found networks and servers](#6-lists-of-found-networks-and-servers) | Tested OK |
 | 7 | [Choosing a loco by its position in a consist](#7-choosing-a-loco-by-its-position-in-a-consist) | Tested OK |
@@ -168,54 +168,56 @@ Use the menu items or keys set up to add and remove throttles, and the key for t
 
 ---
 
-## 4. Steal requests
+## 4. Steal requests (for discussion with the developer)
 
-**Status:** deferred. No code has been changed for this item.
+**Status:** working as it is; no code has been changed. Noted for information, in case the code is changed later.
 
 **Affects:** `stealLoco()`, `MyDelegate::addressStealNeeded()` and `MyDelegate::addressStealNeededMultiThrottle()`.
 
 ### Background
 
-Some WiThrottle servers, mainly JMRI, don't let two throttles control the same loco. If a loco is already in use on another throttle, the server replies "steal needed", and WiTcontroller automatically answers with a steal command so that the loco moves to it. DCC-EX's built-in WiThrottle server doesn't ask for steals.
+Some WiThrottle servers, mainly JMRI with some command-station connections, give a loco to only one throttle. If it is already in use, the server replies "steal needed", and WiTcontroller automatically answers with a steal command so that the loco moves to it. DCC-EX's built-in WiThrottle server doesn't ask for steals.
 
 The WiThrottleProtocol library passes "steal needed" to one of two delegate methods:
 
-- `addressStealNeeded()`, for the library's default throttle, `'T'`.
-- `addressStealNeededMultiThrottle()`, for throttles `'0'`–`'5'`, which are the ones WiTcontroller uses.
+- `addressStealNeededMultiThrottle()`, for throttles `'0'`–`'5'`, which is all WiTcontroller uses.
+- `addressStealNeeded()`, for the library's default throttle, `'T'`, which WiTcontroller never uses.
 
 Both call `stealLoco()`, which calls the library's `stealLocomotive(char multiThrottle, String address)`. The library needs the throttle as a character, such as `'0'`.
 
-### What is wrong
+### What happens today
 
-`stealLoco(int multiThrottleIndex, String loco)` takes the throttle as a number (0–5), and passes it straight to the library's `char` parameter.
+It works. The multi-throttle handler passes the throttle character to `stealLoco(int multiThrottleIndex, String loco)`, which passes it on to the library's `char` parameter. The character is converted to an `int` and back to the same character, so the right command is sent. The `'T'` handler can't be reached, because WiTcontroller never uses the default throttle.
 
-1. **`addressStealNeededMultiThrottle()` works only by accident.** It passes the character `'0'`, which is converted to the number 48 and then back to `'0'`, so the right command is sent.
-2. **`addressStealNeeded()` would send a broken command.** It passes `currentThrottleIndex`, such as 0, which becomes the character with code 0 instead of `'0'`. The steal command would name a throttle that doesn't exist.
+### What could go wrong if the code changes
 
-WiTcontroller only uses throttles `'0'`–`'5'`, never `'T'`, so `addressStealNeeded()` should never be called. No visible problem is expected; this is a trap in the code rather than a working bug.
+`stealLoco()` is declared with the throttle as a number, but the library expects a character, and the two callers pass different kinds of value:
 
-### Proposed change (not yet made)
+| Caller | Passes | The library receives |
+|---|---|---|
+| `addressStealNeededMultiThrottle()` | the character `'0'`–`'5'` | the same character (works, via the conversion to `int` and back) |
+| `addressStealNeeded()` | `currentThrottleIndex`, a number 0–5 | the character with code 0–5, not `'0'`–`'5'` |
 
-- **`stealLoco()`:** take the throttle as a `char`, matching the library.
-- **`addressStealNeededMultiThrottle()`:** pass its `multiThrottle` character straight through.
-- **`addressStealNeeded()`:** pass `getMultiThrottleChar(currentThrottleIndex)`.
-- **Debug message:** add one in `stealLoco()`, for example `stealLoco(): throttle 0, loco L1234`.
+So the steal command from the `'T'` handler would name a throttle that doesn't exist, and the steal would fail without an error. This would only matter if WiTcontroller were changed to use the default `'T'` throttle.
 
-There is no change in behaviour on throttles `'0'`–`'5'`.
+### Optional tidy-up
 
-### Why it is deferred
+- `stealLoco()`: take the throttle as a `char`, matching the library.
+- `addressStealNeededMultiThrottle()`: pass its `multiThrottle` character straight through.
+- `addressStealNeeded()`: pass `getMultiThrottleChar(currentThrottleIndex)`.
+- Add a debug message in `stealLoco()`, for example `stealLoco(): throttle 0, loco L1234`.
 
-It can't be tested on a DCC-EX layout, because DCC-EX doesn't ask for steals. It needs a JMRI WiThrottle server.
+There would be no change in behaviour for throttles `'0'`–`'5'`.
 
-### How to test, when it is done
+### Testing notes
 
-With JMRI:
+A loco was acquired from a phone through JMRI and from WiTcontroller connected directly to DCC-EX, and from two phones through JMRI. In every case all the throttles kept the loco and no steal request was sent, so the code path can't be exercised in that setup.
+
+To test it, WiTcontroller would need to be connected to JMRI's WiThrottle server, with a JMRI connection that allows only one throttle per loco, i.e. LocoNet. Then:
 
 1. Acquire a loco on another throttle, such as a phone app.
 2. Acquire the same loco on the WiTcontroller.
-3. The loco should move to the WiTcontroller, as before, and the serial monitor should show the `stealLoco()` message.
-
-Also check that acquiring, releasing and running locos are unchanged.
+3. The loco should move to the WiTcontroller, as it does today.
 
 ---
 
