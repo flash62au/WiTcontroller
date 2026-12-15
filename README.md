@@ -1149,11 +1149,13 @@ To do a Fast Scan for SSIDs, uncomment or add the line above in your ``config_ne
 
 ``#define SORT_WIFI_NETWORKS true``
 
-The 'found' SSIDs will not be sorted by default (from version v1.98). To restore this feature, uncomment or add the line above in your ``config_network.h``.  If enabled, the SSIDs are sorted by signal strength. By default this option is disabled.
+The 'found' SSIDs will not be sorted by default (from version v1.98). They are listed in the order the scan returns them. To list them by signal strength, strongest first, uncomment or add the line above in your ``config_network.h``. By default this option is disabled.
+
+Up to 60 'found' SSIDs are listed. If more are found, the weakest are left out, whether or not they are sorted. SSIDs listed in your ``config_network.h`` are always kept.
 
 > [!NOTE]
 >
-> Sorting can't be used if the Fast Scan is enabled.
+> ``SORT_WIFI_NETWORKS`` also makes the throttle connect to the strongest access point when several share the same SSID (for example mesh networks), but only if Fast Scan is not enabled. With Fast Scan enabled, it connects to the first access point found. Sorting the list of 'found' SSIDs works with either scan method.
 
 ``#define BYPASS_WIFI_SCAN_ON_STARTUP true``
 

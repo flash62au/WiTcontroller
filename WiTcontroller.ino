@@ -696,15 +696,17 @@ void browseSsids() { // show the found SSIDs
     writeOledArray(false, false, true, true);
     delay(2000);
   } else {
-    // go through the scan results strongest signal first, so the list is shown strongest first,
-    // and if there are more networks than the list can hold, the weakest are the ones left out
+    // with SORT_WIFI_NETWORKS, go through the scan results strongest signal first, so the list is shown
+    // strongest first.  Otherwise use them in the order the scan returned them
     int *scanOrder = new int[numSsids];
     for (int i=0; i<numSsids; i++) {
       int j = i;
-      while ( (j>0) && (WiFi.RSSI(scanOrder[j-1]) < WiFi.RSSI(i)) ) {
-        scanOrder[j] = scanOrder[j-1];
-        j--;
-      }
+      #ifdef SORT_WIFI_NETWORKS
+        while ( (j>0) && (WiFi.RSSI(scanOrder[j-1]) < WiFi.RSSI(i)) ) {
+          scanOrder[j] = scanOrder[j-1];
+          j--;
+        }
+      #endif
       scanOrder[j] = i;
     }
 
@@ -726,13 +728,19 @@ void browseSsids() { // show the found SSIDs
       if (foundSsidsCount < maxFoundSsids) {
         position = foundSsidsCount;
         foundSsidsCount++;
-      } else if (isConfiguredSsid(thisSsidName)) {
-        // the list is full, but always keep networks from config_network.h.  Replace the weakest that isn't one of them
-        for (int i=foundSsidsCount-1; i>=0; i--) {
-          if (!isConfiguredSsid(foundSsids[i])) {
-            position = i;
-            break;
+      } else {
+        // the list is full.  Networks from config_network.h are always kept, and otherwise the strongest are kept,
+        // so replace the weakest network that isn't in config_network.h if this one is in it, or is stronger
+        int weakest = -1;
+        for (int i=0; i<foundSsidsCount; i++) {
+          if ( (!isConfiguredSsid(foundSsids[i]))
+            && ((weakest < 0) || (foundSsidRssis[i] < foundSsidRssis[weakest])) ) {
+            weakest = i;
           }
+        }
+        if ( (weakest >= 0) 
+          && ( (isConfiguredSsid(thisSsidName)) || (WiFi.RSSI(thisSsid) > foundSsidRssis[weakest]) ) ) {
+          position = weakest;
         }
       }
       if (position >= 0) {
