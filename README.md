@@ -520,7 +520,8 @@ See [change log](change_log.md#todo).
   * **8** = Track Power On/Off.
   * **9** = Extras. Followed by...
     * 0 then \# to toggle the action the the \# key does as a direct action, either to show the direct action key definitions, or the Function labels.  
-      * **1** to change the facing of locos in a consist.
+      * **1** to change the facing of the additional locos in a consist.
+        * The lead loco (0) isn't listed and can't be changed: the facing of the other locos is relative to it.
       * **3** to toggle the heartbeat check.
       * **4** to increase the number of available throttle (up to 6)
       * **5** to decrease the number of available throttle (down to 1)
