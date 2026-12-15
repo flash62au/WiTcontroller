@@ -38,7 +38,7 @@
 
 #if WITCONTROLLER_DEBUG == 0
  #define debug_print(params...) Serial.print(params)
- #define debug_println(params...) Serial.print(params); Serial.print(" ("); Serial.print(millis()); Serial.println(")")
+ #define debug_println(params...) do { Serial.print(params); Serial.print(" ("); Serial.print(millis()); Serial.println(")"); } while (0)
  #define debug_printf(params...) Serial.printf(params)
 #else
  #define debug_print(...)
@@ -3952,7 +3952,7 @@ void writeOledFunctionList(String soFar) {
 
 void writeOledEnterPassword() {
   keypadUseType = KEYPAD_USE_ENTER_SSID_PASSWORD;
-  encoderUseType = KEYPAD_USE_ENTER_SSID_PASSWORD;
+  encoderUseType = ENCODER_USE_SSID_PASSWORD;
   clearOledArray(); 
   String tempSsidPasswordEntered;
   tempSsidPasswordEntered = ssidPasswordEntered+ssidPasswordCurrentChar;
