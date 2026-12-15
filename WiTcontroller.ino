@@ -877,7 +877,7 @@ void connectSsid() {
   debug_println("Connecting to ssid...");
   clearOledArray(); 
   setAppnameForOled();
-  oledText[1] = selectedSsid; oledText[2] + "connecting...";
+  oledText[1] = selectedSsid;
   writeOledBattery();
   writeOledArray(false, false, true, true);
 
@@ -1118,7 +1118,7 @@ void connectWitServer() {
   clearOledArray(); 
   setAppnameForOled(); 
   oledText[1] = "        " + selectedWitServerIP.toString() + " : " + String(selectedWitServerPort); 
-  oledText[2] = "        " + selectedWitServerName; oledText[3] + MSG_CONNECTING;
+  oledText[2] = "        " + selectedWitServerName; oledText[3] = MSG_CONNECTING;
   writeOledBattery();
   writeOledArray(false, false, true, true);
   
@@ -4237,7 +4237,7 @@ void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer) {
 }
 
 void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
-  writeOledArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, false);
+  writeOledArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, drawTopLine);
 }
 
 void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
@@ -4325,7 +4325,7 @@ void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool 
 }
 
 void clearOledArray() {
-  for (int i=0; i < 15; i++) {
+  for (unsigned int i=0; i < sizeof(oledTextInvert)/sizeof(oledTextInvert[0]); i++) {  // all lines, including the 3rd column
     oledText[i] = "";
     oledTextInvert[i] = false;
   }
