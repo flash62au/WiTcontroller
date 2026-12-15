@@ -1372,44 +1372,82 @@ void writePreferences() {
   nvsPrefs.end();
 }
 
+// Non-volatile storage keys can be at most 15 characters, so SSIDs can't be used in them directly.
+// Build a fixed length key (prefix + 8 hex characters) from an FNV-1a hash of the SSID instead.
+//   'p' = the password, 'n' = the SSID itself, used to confirm that the key really belongs to this SSID
+String ssidPreferenceKey(char prefix, String ssid) {
+  uint32_t hash = 2166136261UL;
+  for (unsigned int i = 0; i < ssid.length(); i++) {
+    hash ^= (uint8_t) ssid.charAt(i);
+    hash *= 16777619UL;
+  }
+  char key[10];
+  snprintf(key, sizeof(key), "%c%08lx", prefix, (unsigned long) hash);
+  return String(key);
+}
+
+// key format used by earlier versions. Only usable if it fits in 15 characters.
+String ssidPreferenceOldKey(String ssid) {
+  return "ssid_" + ssid;
+}
+
 boolean retrieveSsidAndPasswordPreference() {
   debug_println("retrieveSsidAndPasswordPreference()");
   boolean found = false;
+  boolean foundOldFormat = false;
+  String passwordKey = ssidPreferenceKey('p', selectedSsid);
+  String ssidKey = ssidPreferenceKey('n', selectedSsid);
+  String oldKey = ssidPreferenceOldKey(selectedSsid);
 
   nvsPrefs.begin("WitController", true); // read mode
   nvsInit = nvsPrefs.isKey("nvsInit");
   if (nvsInit) {
-    const char *key = ("ssid_"+selectedSsid).c_str();
-    if (nvsPrefs.isKey(key)) {
-      retrievedSsid = selectedSsid;
-      retrievedPassword = nvsPrefs.getString(key);
+    if ( (nvsPrefs.isKey(passwordKey.c_str()))
+      && (nvsPrefs.getString(ssidKey.c_str(), "").equals(selectedSsid)) ) {
+      retrievedPassword = nvsPrefs.getString(passwordKey.c_str(), "");
       found = true;
-      debug_println("retrieveSsidAndPasswordPreference(): Found:" + retrievedSsid + " pwd: " + retrievedPassword);
+    } else if ( (oldKey.length() <= 15) && (nvsPrefs.isKey(oldKey.c_str())) ) {
+      retrievedPassword = nvsPrefs.getString(oldKey.c_str(), "");
+      found = true;
+      foundOldFormat = true;
     }
   } else {
     debug_println("retrieveSsidAndPasswordPreference(): Non-volitile storage not initialised");
   }
-  preferencesRead = true;
   nvsPrefs.end();
 
+  if (found) {
+    retrievedSsid = selectedSsid;
+    debug_println("retrieveSsidAndPasswordPreference(): Found:" + retrievedSsid + " pwd: " + retrievedPassword);
+    if (foundOldFormat) { // re-save it in the new format
+      debug_println("retrieveSsidAndPasswordPreference(): Converting from the old format");
+      writeSsidAndPasswordPreference(selectedSsid, retrievedPassword);
+    }
+  }
   return found;
 }
 
 void saveSsidAndPasswordPreference() {
-  debug_println("writeSsidAndPassword(): Writing SSID and password to non-volitile storage ");
+  writeSsidAndPasswordPreference(selectedSsid, ssidPasswordEntered);
+}
+
+void writeSsidAndPasswordPreference(String ssid, String password) {
+  debug_println("writeSsidAndPasswordPreference(): Writing SSID and password to non-volitile storage ");
   nvsPrefs.begin("WitController", false); // write mode
 
-  if (nvsInit) {
-    const char *key = ("ssid_"+selectedSsid).c_str();
-    String val = ssidPasswordEntered;
-    if (nvsPrefs.isKey(key)) {
-      nvsPrefs.remove(key);
-    }
-    nvsPrefs.putString(key, val);
-    debug_println("saveSsidAndPasswordPreference(): Saved:" + retrievedSsid + " pwd: " + val);
-  } else {
-    debug_println("writePreferences(): Non-volitile storage not initialised");
+  if (!nvsPrefs.isKey("nvsInit")) {  // e.g. the first password saved on a new device
+    nvsPrefs.putBool("nvsInit", true);
   }
+  nvsInit = true;
+
+  nvsPrefs.putString(ssidPreferenceKey('n', ssid).c_str(), ssid);
+  nvsPrefs.putString(ssidPreferenceKey('p', ssid).c_str(), password);
+
+  String oldKey = ssidPreferenceOldKey(ssid);
+  if ( (oldKey.length() <= 15) && (nvsPrefs.isKey(oldKey.c_str())) ) {
+    nvsPrefs.remove(oldKey.c_str());
+  }
+  debug_println("writeSsidAndPasswordPreference(): Saved:" + ssid + " pwd: " + password);
   nvsPrefs.end();
 }
 
