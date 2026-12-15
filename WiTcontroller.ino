@@ -2076,7 +2076,7 @@ void setup() {
   keypad.setHoldTime(KEYPAD_HOLD_TIME);
 
   debug_println("Sleep Enable Start"); 
-  esp_sleep_enable_ext0_wakeup(GPIO_NUM_13,0); //1 = High, 0 = Low
+  esp_sleep_enable_ext0_wakeup((gpio_num_t) ROTARY_ENCODER_BUTTON_PIN,0); //1 = High, 0 = Low  - wake on the encoder button
 
   keypadUseType = KEYPAD_USE_SELECT_SSID;
   encoderUseType = ENCODER_USE_OPERATION;
