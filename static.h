@@ -1400,3 +1400,23 @@ const char ssidPasswordBlankChar = 164;
 #ifndef MAX_DCC_ADDRESS 
    #define MAX_DCC_ADDRESS  10239
 #endif
+
+// ***************************************************
+// Screen positioning
+
+#define SCREEN_LINE_APP_NAME 0
+#define SCREEN_LINE_VERSION 6
+
+#define SCREEN_LINE_TITLE 0
+
+#define SCREEN_LINE_STATUS 1
+#define SCREEN_LINE_SUB_STATUS 2
+#define SCREEN_LINE_STATUS_FAIL 3
+#define SCREEN_LINE_PROGRESS_DOTS 3
+
+#define SCREEN_LINE_SSIDS_LISTED 10
+
+#define SCREEN_LINE_QUESTION 1
+#define SCREEN_LINE_QUESTION_ENTRY 3
+
+#define SCREEN_LINE_MENU 5

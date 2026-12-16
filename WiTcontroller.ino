@@ -643,9 +643,10 @@ void browseSsids() { // show the found SSIDs
   debug_println("Browsing for ssids");
   clearOledArray(); 
   setAppnameForOled();
-  oledText[2] = MSG_BROWSING_FOR_SSIDS;
+  // oledText[2] = MSG_BROWSING_FOR_SSIDS;
   writeOledBattery();
-  writeOledArray(false, false, true, true);
+  // writeOledArray(false, false, true, true);
+  writeOledBrowsingForSsids(0);
 
   debug_print("Setting Scan Method");
   #ifdef USE_FAST_WIFI_SCAN_METHOD
@@ -673,8 +674,9 @@ void browseSsids() { // show the found SSIDs
     delay(250);
     nowTime = millis();
     j++;
-    oledText[3] = getDots(j);
-    writeOledArray(false, false, true, true);
+    // oledText[3] = getDots(j);
+    // writeOledArray(false, false, true, true);
+    writeOledBrowsingForSsids(j);
     debug_print(".");
   }
   debug_println("Scan Complete");
@@ -687,8 +689,9 @@ void browseSsids() { // show the found SSIDs
     debug_println("Scan failed or no SSIDs found");
     ssidSelectionSource = SSID_CONNECTION_SOURCE_LIST;
     
-    oledText[3] = MSG_NO_SSIDS_FOUND;
-    writeOledArray(false, false, true, true);
+    // oledText[3] = MSG_NO_SSIDS_FOUND;
+    // writeOledArray(false, false, true, true);
+    writeOledNoFoundSsids();
     delay(2000);
   } else {
     for (int thisSsid = 0; thisSsid < numSsids; thisSsid++) {
@@ -715,9 +718,8 @@ void browseSsids() { // show the found SSIDs
 
     writeOledFoundSSids("");
 
-    // oledText[5] = menu_select_ssids_from_found;
-    setMenuTextForOled(menu_select_ssids_from_found);
-    writeOledArray(false, false);
+    // setMenuTextForOled(menu_select_ssids_from_found);
+    // writeOledArray(false, false);
 
     keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
     ssidConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
@@ -805,18 +807,20 @@ void showListOfSsids() {  // show the list from the specified values in config_n
 
   clearOledArray(); 
   setAppnameForOled(); 
-  writeOledBattery();
-  writeOledArray(false, false);
+  // writeOledBattery();
+  // writeOledArray(false, false);
 
   if (maxSsids == 0) {
-    oledText[1] = MSG_NO_SSIDS_FOUND;
+    // oledText[1] = MSG_NO_SSIDS_FOUND;
     writeOledBattery();
-    writeOledArray(false, false, true, true);
-    debug_println(oledText[1]);
+    // writeOledArray(false, false, true, true);
+    writeOledNoFoundSsids();
+    debug_println(MSG_NO_SSIDS_FOUND);
   
   } else {
     debug_print(maxSsids);  debug_println(MSG_SSIDS_LISTED);
-    clearOledArray(); oledText[10] = MSG_SSIDS_LISTED;
+    // clearOledArray(); 
+    // oledText[10] = MSG_SSIDS_LISTED;
 
     for (int i = 0; i < maxSsids; ++i) {
       debug_print(i+1); debug_print(": "); debug_println(ssids[i]);
@@ -838,7 +842,8 @@ void showListOfSsids() {  // show the list from the specified values in config_n
       // oledText[5] = menu_select_ssids;
       setMenuTextForOled(menu_select_ssids);
     }
-    writeOledArray(false, false);
+    // writeOledArray(false, false);
+    writeOledListedSsids();
 
     if (maxSsids == 1) {
       selectedSsid = ssids[0];
@@ -872,9 +877,10 @@ void connectSsid() {
   debug_println("Connecting to ssid...");
   clearOledArray(); 
   setAppnameForOled();
-  oledText[1] = selectedSsid; oledText[2] + "connecting...";
+  // oledText[1] = selectedSsid; oledText[2] + "connecting...";
   writeOledBattery();
-  writeOledArray(false, false, true, true);
+  // writeOledArray(false, false, true, true);
+  writeOledConnectingToSsid();
 
   double startTime = millis();
   double nowTime = startTime;
@@ -887,9 +893,10 @@ void connectSsid() {
     clearOledArray(); 
     setAppnameForOled(); 
     for (int i = 0; i < 3; ++i) {  // Try three times
-      oledText[1] = selectedSsid; oledText[2] =  String(MSG_TRYING_TO_CONNECT) + " (" + String(i) + ")";
+      // oledText[1] = selectedSsid; oledText[2] =  String(MSG_TRYING_TO_CONNECT) + " (" + String(i) + ")";
       writeOledBattery();
-      writeOledArray(false, false, true, true);
+      // writeOledArray(false, false, true, true);
+      writeOledTryingToConnectToSsid(0);
 
       nowTime = startTime;
       debug_print("hostname ");debug_println(WiFi.getHostname());
@@ -901,9 +908,10 @@ void connectSsid() {
       while ( (WiFi.status() != WL_CONNECTED) 
             && ((nowTime-startTime) <= SSID_CONNECTION_TIMEOUT) ) { // wait for X seconds to see if the connection worked
         if (millis() > tempTimer + 250) {
-          oledText[3] = getDots(j);
+          // oledText[3] = getDots(j);
           writeOledBattery();
-          writeOledArray(false, false, true, true);
+          // writeOledArray(false, false, true, true);
+          writeOledTryingToConnectToSsid(j);
           j++;
           debug_print(".");
           tempTimer = millis();
@@ -922,10 +930,11 @@ void connectSsid() {
     debug_println("");
     if (WiFi.status() == WL_CONNECTED) {
       debug_print("Connected. IP address: "); debug_println(WiFi.localIP());
-      oledText[2] = MSG_CONNECTED; 
-      oledText[3] = MSG_ADDRESS_LABEL + String(WiFi.localIP());
+      // oledText[2] = MSG_CONNECTED; 
+      // oledText[3] = MSG_ADDRESS_LABEL + String(WiFi.localIP());
       writeOledBattery();
-      writeOledArray(false, false, true, true);
+      // writeOledArray(false, false, true, true);
+      writeOledConnectedToSsid();
       // ssidConnected = true;
       ssidConnectionState = CONNECTION_STATE_CONNECTED;
       keypadUseType = KEYPAD_USE_SELECT_WITHROTTLE_SERVER;
@@ -933,9 +942,10 @@ void connectSsid() {
       // setup the bonjour listener
       if (!MDNS.begin("WiTcontroller")) {
         debug_println("Error setting up MDNS responder!");
-        oledText[2] = MSG_BOUNJOUR_SETUP_FAILED;
+        // oledText[2] = MSG_BOUNJOUR_SETUP_FAILED;
         writeOledBattery();
-        writeOledArray(false, false, true, true);
+        // writeOledArray(false, false, true, true);
+        writeOledBonjourSetupFailed();
         delay(2000);
         ssidConnectionState = CONNECTION_STATE_DISCONNECTED;
       } else {
@@ -944,9 +954,10 @@ void connectSsid() {
 
     } else {
       debug_println(MSG_CONNECTION_FAILED);
-      oledText[2] = MSG_CONNECTION_FAILED;
+      // oledText[2] = MSG_CONNECTION_FAILED;
       writeOledBattery();
-      writeOledArray(false, false, true, true);
+      // writeOledArray(false, false, true, true);
+      writeOledConnectionToSsidFailed();
       delay(2000);
       
       WiFi.disconnect();      
@@ -988,10 +999,11 @@ void browseWitService() {
 
   debug_printf("Browsing for service _%s._%s.local. on %s ... ", service, proto, selectedSsid.c_str());
   clearOledArray(); 
-  oledText[0] = appName; oledText[6] = appVersion; 
-  oledText[1] = selectedSsid;   oledText[2] = MSG_BROWSING_FOR_SERVICE;
+  // oledText[0] = appName; oledText[6] = appVersion; 
+  // oledText[1] = selectedSsid;   oledText[2] = MSG_BROWSING_FOR_SERVICE;
   writeOledBattery();
-  writeOledArray(false, false, true, true);
+  // writeOledArray(false, false, true, true);
+  writeOledBrowsingForWitServices(0);
   
   startWaitForSelection = millis();
 
@@ -999,18 +1011,20 @@ void browseWitService() {
   // if ( (selectedSsid.substring(0,6) == "DCCEX_") && (selectedSsid.length()==12) ) {
   if ( (selectedSsid.indexOf("DCCEX")>=0) || (selectedSsid.indexOf("DCC-EX")>=0) ) {
     debug_println(MSG_BYPASS_WIT_SERVER_SEARCH);
-    oledText[1] = MSG_BYPASS_WIT_SERVER_SEARCH;
+    // oledText[1] = MSG_BYPASS_WIT_SERVER_SEARCH;
     writeOledBattery();
-    writeOledArray(false, false, true, true);
+    // writeOledArray(false, false, true, true);
+    writeOledBypassWitServiceBrowsing();
     delay(500);
   } else {
     int j = 0;
     while ( (noOfWitServices == 0) 
     && ((nowTime-startTime) <= MDNS_WAIT_TIME)) { // try for 10 seconds (or whatever MDNS_WAIT_TIME is set to) 
       noOfWitServices = MDNS.queryService(service, proto);
-      oledText[3] = getDots(j);
+      // oledText[3] = getDots(j);
       writeOledBattery();
-      writeOledArray(false, false, true, true);
+      // writeOledArray(false, false, true, true);
+      writeOledBrowsingForWitServices(j);
       j++;
       debug_print(".");
       nowTime = millis();
@@ -1048,9 +1062,10 @@ void browseWitService() {
   }
 
   if (foundWitServersCount == 0) {
-    oledText[1] = MSG_NO_SERVICES_FOUND;
+    // oledText[1] = MSG_NO_SERVICES_FOUND;
     writeOledBattery();
-    writeOledArray(false, false, true, true);
+    // writeOledArray(false, false, true, true);
+    writeOledNoWitServicesFound();
     debug_println(oledText[1]);
     delay(1000);
     buildWitEntry();
@@ -1074,7 +1089,8 @@ void browseWitService() {
       // oledText[5] = menu_select_wit_service;
       setMenuTextForOled(menu_select_wit_service);
     }
-    writeOledArray(false, false);
+    // writeOledArray(false, false);
+    writeOledWitServicesFound();
 
     if ( (foundWitServersCount == 1) && (autoConnectToFirstWiThrottleServer) ) {
       debug_println("WiT Selection - only 1");
@@ -1112,17 +1128,19 @@ void connectWitServer() {
   debug_println("Connecting to the server...");
   clearOledArray(); 
   setAppnameForOled(); 
-  oledText[1] = "        " + selectedWitServerIP.toString() + " : " + String(selectedWitServerPort); 
-  oledText[2] = "        " + selectedWitServerName; oledText[3] + MSG_CONNECTING;
+  // oledText[1] = "        " + selectedWitServerIP.toString() + " : " + String(selectedWitServerPort); 
+  // oledText[2] = "        " + selectedWitServerName; oledText[3] + MSG_CONNECTING;
   writeOledBattery();
-  writeOledArray(false, false, true, true);
+  // writeOledArray(false, false, true, true);
+  writeOledConnectingToWitService();
   
   startWaitForSelection = millis();
 
   if (!client.connect(selectedWitServerIP, selectedWitServerPort)) {
     debug_println(MSG_CONNECTION_FAILED);
-    oledText[3] = MSG_CONNECTION_FAILED;
-    writeOledArray(false, false, true, true);
+    // oledText[3] = MSG_CONNECTION_FAILED;
+    // writeOledArray(false, false, true, true);
+    writeOledConnectionToWitServiceFailed();
     delay(5000);
     
     witConnectionState = CONNECTION_STATE_DISCONNECTED;
@@ -1147,17 +1165,16 @@ void connectWitServer() {
     witConnectionState = CONNECTION_STATE_CONNECTED;
     setLastServerResponseTime(true);
 
-    oledText[3] = MSG_CONNECTED;
+    // oledText[3] = MSG_CONNECTED;
     if (!hashShowsFunctionsInsteadOfKeyDefs) {
-      // oledText[5] = menu_menu;
       setMenuTextForOled(menu_menu);
     } else {
-      // oledText[5] = menu_menu_hash_is_functions;
       setMenuTextForOled(menu_menu_hash_is_functions);
     }
-    writeOledArray(false, false, true, true);
     writeOledBattery();
-    u8g2.sendBuffer();
+    // writeOledArray(false, false, true, true);
+    writeOledConnectedToWitService();
+    // u8g2.sendBuffer();
 
     keypadUseType = KEYPAD_USE_OPERATION;
 
@@ -1171,11 +1188,11 @@ void enterWitServer() {
     debug_println("enterWitServer()");
     clearOledArray(); 
     setAppnameForOled(); 
-    oledText[1] = MSG_NO_SERVICES_FOUND_ENTRY_REQUIRED;
-    oledText[3] = witServerIpAndPortConstructed;
-    // oledText[5] = menu_select_wit_entry;
-      setMenuTextForOled(menu_select_wit_entry);
-    writeOledArray(false, false, true, true);
+    // oledText[1] = MSG_NO_SERVICES_FOUND_ENTRY_REQUIRED;
+    // oledText[3] = witServerIpAndPortConstructed;
+    setMenuTextForOled(menu_select_wit_entry);
+    // writeOledArray(false, false, true, true);
+    writeOledEnterWitServer();
     witServerIpAndPortChanged = false;
   }
 }
@@ -1187,8 +1204,10 @@ void disconnectWitServer() {
   }
   wiThrottleProtocol.disconnect();
   debug_println("Disconnected from wiThrottle server\n");
-  clearOledArray(); oledText[0] = MSG_DISCONNECTED;
-  writeOledArray(false, false, true, true);
+  clearOledArray(); 
+  // oledText[0] = MSG_DISCONNECTED;
+  // writeOledArray(false, false, true, true);
+  writeOledDisconnectWitServer();
   witConnectionState = CONNECTION_STATE_DISCONNECTED;
   witServerIpAndPortChanged = true;
 }
@@ -1940,9 +1959,11 @@ void setup() {
   debug_println("Battery Start"); 
   batteryTest_loop();  // do the battery check once to start
 
-  clearOledArray(); oledText[0] = appName; oledText[6] = appVersion; oledText[2] = MSG_START;
+  clearOledArray(); 
+  // oledText[0] = appName; oledText[6] = appVersion; oledText[2] = MSG_START;
   writeOledBattery();
-  writeOledArray(false, false, true, true);
+  // writeOledArray(false, false, true, true);
+  writeOledAppStart();
 
   debug_println("Encoder Start"); 
   rotaryEncoder.begin();  //initialize rotary encoder
@@ -3425,9 +3446,10 @@ void stopThenToggleDirection() {
 
 void reconnect() {
   clearOledArray(); 
-  oledText[0] = appName; oledText[6] = appVersion; 
-  oledText[2] = MSG_DISCONNECTED;
-  writeOledArray(false, false);
+  // oledText[0] = appName; oledText[6] = appVersion; 
+  // oledText[2] = MSG_DISCONNECTED;
+  // writeOledArray(false, false);
+  writeOledReconnect();
   delay(5000);
   disconnectWitServer();
 }
@@ -3564,7 +3586,8 @@ void selectEditConsistList(int selection) {
 // *********************************************************************************
 
 void setAppnameForOled() {
-  oledText[0] = appName; oledText[6] = appVersion; 
+  oledText[SCREEN_LINE_APP_NAME] = appName; 
+  oledText[SCREEN_LINE_VERSION] = appVersion; 
 }
 
 void receivingServerInfoOled(int index, int maxExpected) {
@@ -3589,10 +3612,10 @@ void receivingServerInfoOled(int index, int maxExpected) {
 void setMenuTextForOled(int menuTextIndex) {
   debug_print("setMenuTextForOled(): ");
   debug_println(menuTextIndex);
-  oledText[5] = menu_text[menuTextIndex];
+  oledText[SCREEN_LINE_MENU] = menu_text[menuTextIndex];
   if (broadcastMessageText != "") {
     if (millis()-broadcastMessageTime < 10000) {
-      oledText[5] = broadcastMessageText;
+      oledText[SCREEN_LINE_MENU] = broadcastMessageText;
     } else {
       broadcastMessageText = "";
       broadcastMessageTime = 0;
@@ -3638,6 +3661,18 @@ void refreshOled() {
   }
 }
 
+// -------------------------------------- //
+
+void writeOledBrowsingForSsids(int count) {
+  oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SSIDS;
+  oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(count);
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledNoFoundSsids() {
+    oledText[SCREEN_LINE_STATUS_FAIL] = MSG_NO_SSIDS_FOUND;
+    writeOledArray(false, false, true, true);
+}
 
 void writeOledFoundSSids(String soFar) {
   menuIsShowing = true;
@@ -3650,12 +3685,112 @@ void writeOledFoundSSids(String soFar) {
         oledText[i] = String(i) + ": " + foundSsids[(page*5)+i] + "   (" + foundSsidRssis[(page*5)+i] + ")" ;
       }
     }
-    oledText[5] = "(" + String(page+1) +  ") " + menu_text[menu_select_ssids_from_found];
+    oledText[SCREEN_LINE_MENU] = "(" + String(page+1) +  ") " + menu_text[menu_select_ssids_from_found];
     writeOledArray(false, false);
-  // } else {
-  //   int cmd = menuCommand.substring(0, 1).toInt();
+
   }
+  setMenuTextForOled(menu_select_ssids_from_found);
+  writeOledArray(false, false);
 }
+
+void writeOledListedSsids() {
+  oledText[SCREEN_LINE_SSIDS_LISTED] = MSG_SSIDS_LISTED;
+  writeOledArray(false, false);
+}
+
+void writeOledConnectingToSsid() {
+  oledText[SCREEN_LINE_STATUS] = selectedSsid; 
+  oledText[SCREEN_LINE_PROGRESS_DOTS] + "connecting...";
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledTryingToConnectToSsid(int count) {
+  oledText[SCREEN_LINE_STATUS] = selectedSsid; 
+  oledText[SCREEN_LINE_SUB_STATUS] =  String(MSG_TRYING_TO_CONNECT) + " (" + String(count) + ")";
+  oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(count);
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledConnectedToSsid() {
+  oledText[SCREEN_LINE_STATUS] = MSG_CONNECTED; 
+  oledText[SCREEN_LINE_SUB_STATUS] = MSG_ADDRESS_LABEL + String(WiFi.localIP());
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledBonjourSetupFailed() {
+  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_BOUNJOUR_SETUP_FAILED;
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledConnectionToSsidFailed() {
+  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_CONNECTION_FAILED;
+  writeOledArray(false, false, true, true);
+}
+
+// -------------------------------------- //
+
+void writeOledBrowsingForWitServices(int count) {
+  setAppnameForOled();
+  oledText[SCREEN_LINE_STATUS] = selectedSsid;   
+  oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SERVICE;
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledBypassWitServiceBrowsing() {
+  oledText[SCREEN_LINE_STATUS] = MSG_BYPASS_WIT_SERVER_SEARCH;
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledNoWitServicesFound() {
+  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_NO_SERVICES_FOUND;
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledWitServicesFound() {
+  writeOledArray(false, false);
+}
+
+void writeOledConnectingToWitService() {
+  oledText[SCREEN_LINE_STATUS] = "        " + selectedWitServerIP.toString() + " : " + String(selectedWitServerPort); 
+  oledText[SCREEN_LINE_SUB_STATUS] = "        " + selectedWitServerName; oledText[SCREEN_LINE_PROGRESS_DOTS] = MSG_CONNECTING;
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledConnectionToWitServiceFailed() {
+  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_CONNECTION_FAILED;
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledConnectedToWitService() {
+  oledText[SCREEN_LINE_SUB_STATUS] = MSG_CONNECTED; 
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledEnterWitServer() {
+  oledText[SCREEN_LINE_QUESTION] = MSG_NO_SERVICES_FOUND_ENTRY_REQUIRED;
+  oledText[SCREEN_LINE_QUESTION_ENTRY] = witServerIpAndPortConstructed;
+  writeOledArray(false, false, true, true);
+}
+void writeOledDisconnectWitServer() {
+  oledText[SCREEN_LINE_STATUS] = MSG_DISCONNECTED;
+  writeOledArray(false, false, true, true);
+}
+
+// -------------------------------------- //
+
+void writeOledAppStart() {
+  setAppnameForOled();
+  oledText[SCREEN_LINE_STATUS] = MSG_START;
+  writeOledArray(false, false, true, true);
+}
+
+void writeOledReconnect() {
+  setAppnameForOled();
+  oledText[SCREEN_LINE_STATUS] = MSG_DISCONNECTED;
+  writeOledArray(false, false);
+}
+
+// -------------------------------------- //
 
 void writeOledRoster(String soFar) {
   lastOledScreen = last_oled_screen_roster;
@@ -3672,11 +3807,8 @@ void writeOledRoster(String soFar) {
         oledText[i] = String(i) + ": " + rosterName[index] + " (" + rosterAddress[index] + ")" ;
       }
     }
-    oledText[5] = "(" + String(page+1) +  ") " + menu_text[menu_roster];
-    // writeOledArray(false, false);
+    oledText[SCREEN_LINE_MENU] = "(" + String(page+1) +  ") " + menu_text[menu_roster];
     writeOledArray(1, false, true, false, true, true);
-  // } else {
-  //   int cmd = menuCommand.substring(0, 1).toInt();
   }
 }
 
@@ -3703,7 +3835,7 @@ void writeOledTurnoutList(String soFar, TurnoutAction action) {
         if (turnoutListUserName[(page*10)+i].length()>0) {          oledText[j] = String(turnoutListIndex[i]) + ": " + turnoutListUserName[(page*10)+i];
         }
       }
-      oledText[5] = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
+      oledText[SCREEN_LINE_MENU] = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
       writeOledArray(2, false, true, false, true, true);
 
     } else { // show 5
@@ -3713,7 +3845,7 @@ void writeOledTurnoutList(String soFar, TurnoutAction action) {
           oledText[j] = String(turnoutListIndex[i]) + ": " + turnoutListUserName[(page*5)+i];
         }
       }
-      oledText[5] = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
+      oledText[SCREEN_LINE_MENU] = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
       writeOledArray(1, false, true, false, true, true);
     }
   }
@@ -3737,7 +3869,7 @@ void writeOledRouteList(String soFar) {
           oledText[j] = String(routeListIndex[i]) + ": " + routeListUserName[(page*10)+i];
         }
       }
-      oledText[5] =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
+      oledText[SCREEN_LINE_MENU] =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
       writeOledArray(2, false, true, false, true, true);
 
     } else { // show 5 
@@ -3747,7 +3879,7 @@ void writeOledRouteList(String soFar) {
           oledText[j] = String(routeListIndex[i]) + ": " + routeListUserName[(page*5)+i];
         }
       }
-      oledText[5] =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
+      oledText[SCREEN_LINE_MENU] =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
       writeOledArray(1, false, true, false, true, true);
     }
   }
@@ -3772,10 +3904,6 @@ void writeOledFunctionList(String soFar) {
           k = (functionPage*10) + i;
           if (k < MAX_FUNCTIONS) {
             j = (i<5) ? i : i+1;
-            // oledText[j] = String(i) + ": " 
-            // + ( ((k<10 ) || (HIDE_FUNCTION_NUMBERS_WITH_LABELS))
-            //   ? functionLabels[currentThrottleIndex][k].substring(0,10) 
-            //   : String(k) + "-" + functionLabels[currentThrottleIndex][k].substring(0,7)) ;
             oledText[j] = String(i) + ": " 
             + ( ((k<10 ) || (HIDE_FUNCTION_NUMBERS_WITH_LABELS))
               ? functionLabels[currentThrottleIndex][k] 
@@ -3786,7 +3914,7 @@ void writeOledFunctionList(String soFar) {
             }
           }
         }
-        oledText[5] = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
+        oledText[SCREEN_LINE_MENU] = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
         writeOledArray(2, false, true, false, true, true);
 
       } else { // show 5 functions
@@ -3804,20 +3932,17 @@ void writeOledFunctionList(String soFar) {
             }
           }
         }
-        oledText[5] = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
+        oledText[SCREEN_LINE_MENU] = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
         writeOledArray(1, false, true, false, true, true);
       }
 
     } else {
-      oledText[0] = MSG_NO_FUNCTIONS;
-      oledText[2] = MSG_THROTTLE_NUMBER + String(currentThrottleIndex+1);
-      oledText[3] = MSG_NO_LOCO_SELECTED;
-      // oledText[5] = menu_cancel;
+      oledText[SCREEN_LINE_TITLE] = MSG_NO_FUNCTIONS;
+      oledText[SCREEN_LINE_STATUS] = MSG_THROTTLE_NUMBER + String(currentThrottleIndex+1);
+      oledText[SCREEN_LINE_SUB_STATUS] = MSG_NO_LOCO_SELECTED;
       setMenuTextForOled(menu_cancel);
       writeOledArray(false, false);
     }
-  // } else {
-  //   int cmd = menuCommand.substring(0, 1).toInt();
   }
 }
 
@@ -3834,7 +3959,6 @@ void writeOledEnterPassword() {
   }
   oledText[0] = MSG_ENTER_PASSWORD;
   oledText[2] = tempSsidPasswordEntered;
-  // oledText[5] = menu_enter_ssid_password;
   setMenuTextForOled(menu_enter_ssid_password);
   writeOledArray(false, true);
 }
@@ -3862,7 +3986,6 @@ void writeOledMenu(String soFar, bool primeMenu) {
       oledText[j-1] = String(i-offset) + ": " + menuText[i][0];
     }
     oledText[10] = "0: " + menuText[0+offset][0];
-    // oledText[5] = menu_cancel;
     setMenuTextForOled(menu_cancel);
     writeOledArray(false, false);
   } else {
@@ -3871,7 +3994,7 @@ void writeOledMenu(String soFar, bool primeMenu) {
     clearOledArray();
 
     oledText[0] = ">> " + menuText[cmd][0] +":"; oledText[6] =  menuCommand.substring(1, menuCommand.length());
-    oledText[5] = menuText[cmd+offset][1];
+    oledText[SCREEN_LINE_MENU] = menuText[cmd+offset][1];
 
     switch (soFar.charAt(0)) {
       case MENU_ITEM_DROP_LOCO: {
@@ -3885,7 +4008,6 @@ void writeOledMenu(String soFar, bool primeMenu) {
           if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) <= 0 ) {
             oledText[2] = MSG_THROTTLE_NUMBER + String(currentThrottleIndex+1);
             oledText[3] = MSG_NO_LOCO_SELECTED;
-            // oledText[5] = menu_cancel;
             setMenuTextForOled(menu_cancel);
           } 
           break;
@@ -3929,7 +4051,7 @@ void writeOledEditConsist() {
   keypadUseType = KEYPAD_USE_EDIT_CONSIST;
   writeOledAllLocos(true);
   oledText[0] = MENU_ITEM_TEXT_TITLE_EDIT_CONSIST;
-  oledText[5] = MENU_ITEM_TEXT_MENU_EDIT_CONSIST;
+  oledText[SCREEN_LINE_MENU] = MENU_ITEM_TEXT_MENU_EDIT_CONSIST;
   writeOledArray(false, false);
 }
 
@@ -3943,7 +4065,7 @@ void writeHeartbeatCheck() {
   } else {
     oledText[1] = MSG_HEARTBEAT_CHECK_DISABLED; 
   }
-  oledText[5] = MENU_ITEM_TEXT_MENU_HEARTBEAT;
+  oledText[SCREEN_LINE_MENU] = MENU_ITEM_TEXT_MENU_HEARTBEAT;
   writeOledArray(false, false);
 }
 
@@ -4024,10 +4146,8 @@ void writeOledSpeed() {
   }
 
   if (!hashShowsFunctionsInsteadOfKeyDefs) {
-      // oledText[5] = menu_menu;
       setMenuTextForOled(menu_menu);
     } else {
-    // oledText[5] = menu_menu_hash_is_functions;
     setMenuTextForOled(menu_menu_hash_is_functions);
   }
 
@@ -4183,7 +4303,7 @@ void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer) {
 }
 
 void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
-  writeOledArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, false);
+  writeOledArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, drawTopLine);
 }
 
 void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
