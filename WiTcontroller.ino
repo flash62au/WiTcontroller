@@ -38,7 +38,7 @@
 
 #if WITCONTROLLER_DEBUG == 0
  #define debug_print(params...) Serial.print(params)
- #define debug_println(params...) Serial.print(params); Serial.print(" ("); Serial.print(millis()); Serial.println(")")
+ #define debug_println(params...) do { Serial.print(params); Serial.print(" ("); Serial.print(millis()); Serial.println(")"); } while (0)
  #define debug_printf(params...) Serial.printf(params)
 #else
  #define debug_print(...)
@@ -145,6 +145,7 @@ int foundWitServersPorts[maxFoundWitServers];
 String foundWitServersNames[maxFoundWitServers];
 int foundWitServersCount = 0;
 bool autoConnectToFirstDefinedServer = AUTO_CONNECT_TO_FIRST_DEFINED_SERVER;
+bool autoConnectToAnyDefinedServer = AUTO_CONNECT_TO_ANY_DEFINED_SERVER;
 bool autoConnectToFirstWiThrottleServer = AUTO_CONNECT_TO_FIRST_WITHROTTLE_SERVER;
 int outboundCmdsMininumDelay = OUTBOUND_COMMANDS_MINIMUM_DELAY;
 bool commandsNeedLeadingCrLf = SEND_LEADING_CR_LF_FOR_COMMANDS;
@@ -475,6 +476,11 @@ class MyDelegate : public WiThrottleProtocolDelegate {
       debug_print("Received Fn: "); debug_print(func); debug_print(" State: "); debug_println( (state) ? "True" : "False" );
       int multiThrottleIndex = getMultiThrottleIndex(multiThrottle);
 
+      if (func >= MAX_FUNCTIONS) {  // servers can report functions above F31, but there is no room to store them
+        debug_print("Received Fn: function "); debug_print(func); debug_println(" is not supported (0-31). Ignored");
+        return;
+      }
+
       if (functionStates[multiThrottleIndex][func] != state) {
         functionStates[multiThrottleIndex][func] = state;
         displayUpdateFromWit(multiThrottleIndex);
@@ -691,22 +697,75 @@ void browseSsids() { // show the found SSIDs
     writeOledArray(false, false, true, true);
     delay(2000);
   } else {
-    for (int thisSsid = 0; thisSsid < numSsids; thisSsid++) {
+    // with SORT_WIFI_NETWORKS, go through the scan results with networks from config_network.h first,
+    // in the order they are listed there, then the rest strongest signal first.
+    // Otherwise use them in the order the scan returned them
+    int *scanOrder = new int[numSsids];
+    #ifdef SORT_WIFI_NETWORKS
+      int *configRank = new int[numSsids];  // position in config_network.h, or maxSsids if not in it
+      for (int i=0; i<numSsids; i++) {
+        configRank[i] = configuredSsidIndex(WiFi.SSID(i));
+        if (configRank[i] < 0) configRank[i] = maxSsids;
+      }
+    #endif
+    for (int i=0; i<numSsids; i++) {
+      int j = i;
+      #ifdef SORT_WIFI_NETWORKS
+        while ( (j>0) 
+          && ( (configRank[i] < configRank[scanOrder[j-1]]) 
+            || ( (configRank[i] == configRank[scanOrder[j-1]]) && (WiFi.RSSI(i) > WiFi.RSSI(scanOrder[j-1])) ) ) ) {
+          scanOrder[j] = scanOrder[j-1];
+          j--;
+        }
+      #endif
+      scanOrder[j] = i;
+    }
+    #ifdef SORT_WIFI_NETWORKS
+      delete[] configRank;
+    #endif
+
+    for (int n = 0; n < numSsids; n++) {
+      int thisSsid = scanOrder[n];
+      String thisSsidName = WiFi.SSID(thisSsid);
+
       /// remove duplicates (repeaters and mesh networks)
       bool found = false;
-      for (int i=0; i<foundSsidsCount && i<maxFoundSsids; i++) {
-        if (WiFi.SSID(thisSsid) == foundSsids[i]) {
+      for (int i=0; i<foundSsidsCount; i++) {
+        if (thisSsidName == foundSsids[i]) {
           found = true;
           break;
         }
       }
-      if (!found) {
-        foundSsids[foundSsidsCount] = WiFi.SSID(thisSsid);
-        foundSsidRssis[foundSsidsCount] = WiFi.RSSI(thisSsid);
-        foundSsidsOpen[foundSsidsCount] = (WiFi.encryptionType(thisSsid) == 7) ? true : false;
+      if (found) continue;
+
+      int position = -1;
+      if (foundSsidsCount < maxFoundSsids) {
+        position = foundSsidsCount;
         foundSsidsCount++;
+      } else {
+        // the list is full.  Networks from config_network.h are always kept, and otherwise the strongest are kept,
+        // so replace the weakest network that isn't in config_network.h if this one is in it, or is stronger
+        int weakest = -1;
+        for (int i=0; i<foundSsidsCount; i++) {
+          if ( (!isConfiguredSsid(foundSsids[i]))
+            && ((weakest < 0) || (foundSsidRssis[i] < foundSsidRssis[weakest])) ) {
+            weakest = i;
+          }
+        }
+        if ( (weakest >= 0) 
+          && ( (isConfiguredSsid(thisSsidName)) || (WiFi.RSSI(thisSsid) > foundSsidRssis[weakest]) ) ) {
+          position = weakest;
+        }
+      }
+      if (position >= 0) {
+        foundSsids[position] = thisSsidName;
+        foundSsidRssis[position] = WiFi.RSSI(thisSsid);
+        foundSsidsOpen[position] = (WiFi.encryptionType(thisSsid) == 7) ? true : false;
       }
     }
+    delete[] scanOrder;
+    debug_print("browseSsids(): "); debug_print(numSsids); debug_print(" scan results, ");
+    debug_print(foundSsidsCount); debug_println(" networks kept");
     for (int i=0; i<foundSsidsCount; i++) {
       debug_println(foundSsids[i]);      
     }
@@ -722,12 +781,23 @@ void browseSsids() { // show the found SSIDs
     keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
     ssidConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
 
-    if ((foundSsidsCount>0) && (autoConnectToFirstDefinedServer)) {
+    // AUTO_CONNECT_TO_ANY_DEFINED_SERVER: connect to the first network in config_network.h that was found
+    // AUTO_CONNECT_TO_FIRST_DEFINED_SERVER: connect only to the first network in config_network.h
+    // ANY does everything FIRST does, so it takes precedence if both are set
+    if ( (autoConnectToAnyDefinedServer) && (autoConnectToFirstDefinedServer) ) {
+      debug_println("browseSsids(): AUTO_CONNECT_TO_ANY_DEFINED_SERVER is set, so AUTO_CONNECT_TO_FIRST_DEFINED_SERVER is ignored");
+    }
+    int ssidsToTry = (autoConnectToAnyDefinedServer) ? maxSsids : ((autoConnectToFirstDefinedServer) ? 1 : 0);
+    bool autoConnecting = false;
+    for (int c=0; (c<ssidsToTry) && (!autoConnecting); c++) {
       for (int i=0; i<foundSsidsCount; i++) { 
-        if (foundSsids[i] == ssids[0]) {
+        if (foundSsids[i] == ssids[c]) {
+          debug_print("browseSsids(): auto connecting to: "); debug_println(foundSsids[i]);
           ssidConnectionState = CONNECTION_STATE_SELECTED;
           selectedSsid = foundSsids[i];
           getSsidPasswordAndWitIpForFound();
+          autoConnecting = true;
+          break;
         }
       }
     }
@@ -737,14 +807,29 @@ void browseSsids() { // show the found SSIDs
 void selectSsidFromFound(int selection) {
   debug_print("selectSsid() "); debug_println(selection);
 
-  if ((selection>=0) && (selection < maxFoundSsids)) {
-    ssidConnectionState = CONNECTION_STATE_SELECTED;
-    selectedSsid = foundSsids[selection];
-    getSsidPasswordAndWitIpForFound();
+  if ((selection<0) || (selection >= foundSsidsCount)) {  // nothing shown at that position
+    debug_println("selectSsidFromFound(): no network at that position. Ignored");
+    return;
   }
+  ssidConnectionState = CONNECTION_STATE_SELECTED;
+  selectedSsid = foundSsids[selection];
+  getSsidPasswordAndWitIpForFound();
   if (selectedSsidPassword=="") {
     ssidConnectionState = CONNECTION_STATE_PASSWORD_ENTRY;
   }
+}
+
+// position of this network in config_network.h, or -1 if it isn't listed there
+int configuredSsidIndex(String ssid) {
+  for (int i = 0; i < maxSsids; i++) {
+    if (ssid == ssids[i]) return i;
+  }
+  return -1;
+}
+
+// is this network listed in config_network.h?
+bool isConfiguredSsid(String ssid) {
+  return (configuredSsidIndex(ssid) >= 0);
 }
 
 void getSsidPasswordAndWitIpForFound() {
@@ -872,7 +957,7 @@ void connectSsid() {
   debug_println("Connecting to ssid...");
   clearOledArray(); 
   setAppnameForOled();
-  oledText[1] = selectedSsid; oledText[2] + "connecting...";
+  oledText[1] = selectedSsid;
   writeOledBattery();
   writeOledArray(false, false, true, true);
 
@@ -1019,7 +1104,7 @@ void browseWitService() {
   }
   
 
-  foundWitServersCount = noOfWitServices;
+  foundWitServersCount = (noOfWitServices < maxFoundWitServers) ? noOfWitServices : maxFoundWitServers;  // only room for this many
   if (noOfWitServices > 0) {
     for (int i = 0; ((i < noOfWitServices) && (i<maxFoundWitServers)); ++i) {
       foundWitServersNames[i] = MDNS.hostname(i);
@@ -1113,7 +1198,7 @@ void connectWitServer() {
   clearOledArray(); 
   setAppnameForOled(); 
   oledText[1] = "        " + selectedWitServerIP.toString() + " : " + String(selectedWitServerPort); 
-  oledText[2] = "        " + selectedWitServerName; oledText[3] + MSG_CONNECTING;
+  oledText[2] = "        " + selectedWitServerName; oledText[3] = MSG_CONNECTING;
   writeOledBattery();
   writeOledArray(false, false, true, true);
   
@@ -1372,44 +1457,82 @@ void writePreferences() {
   nvsPrefs.end();
 }
 
+// Non-volatile storage keys can be at most 15 characters, so SSIDs can't be used in them directly.
+// Build a fixed length key (prefix + 8 hex characters) from an FNV-1a hash of the SSID instead.
+//   'p' = the password, 'n' = the SSID itself, used to confirm that the key really belongs to this SSID
+String ssidPreferenceKey(char prefix, String ssid) {
+  uint32_t hash = 2166136261UL;
+  for (unsigned int i = 0; i < ssid.length(); i++) {
+    hash ^= (uint8_t) ssid.charAt(i);
+    hash *= 16777619UL;
+  }
+  char key[10];
+  snprintf(key, sizeof(key), "%c%08lx", prefix, (unsigned long) hash);
+  return String(key);
+}
+
+// key format used by earlier versions. Only usable if it fits in 15 characters.
+String ssidPreferenceOldKey(String ssid) {
+  return "ssid_" + ssid;
+}
+
 boolean retrieveSsidAndPasswordPreference() {
   debug_println("retrieveSsidAndPasswordPreference()");
   boolean found = false;
+  boolean foundOldFormat = false;
+  String passwordKey = ssidPreferenceKey('p', selectedSsid);
+  String ssidKey = ssidPreferenceKey('n', selectedSsid);
+  String oldKey = ssidPreferenceOldKey(selectedSsid);
 
   nvsPrefs.begin("WitController", true); // read mode
   nvsInit = nvsPrefs.isKey("nvsInit");
   if (nvsInit) {
-    const char *key = ("ssid_"+selectedSsid).c_str();
-    if (nvsPrefs.isKey(key)) {
-      retrievedSsid = selectedSsid;
-      retrievedPassword = nvsPrefs.getString(key);
+    if ( (nvsPrefs.isKey(passwordKey.c_str()))
+      && (nvsPrefs.getString(ssidKey.c_str(), "").equals(selectedSsid)) ) {
+      retrievedPassword = nvsPrefs.getString(passwordKey.c_str(), "");
       found = true;
-      debug_println("retrieveSsidAndPasswordPreference(): Found:" + retrievedSsid + " pwd: " + retrievedPassword);
+    } else if ( (oldKey.length() <= 15) && (nvsPrefs.isKey(oldKey.c_str())) ) {
+      retrievedPassword = nvsPrefs.getString(oldKey.c_str(), "");
+      found = true;
+      foundOldFormat = true;
     }
   } else {
     debug_println("retrieveSsidAndPasswordPreference(): Non-volitile storage not initialised");
   }
-  preferencesRead = true;
   nvsPrefs.end();
 
+  if (found) {
+    retrievedSsid = selectedSsid;
+    debug_println("retrieveSsidAndPasswordPreference(): Found:" + retrievedSsid + " pwd: " + retrievedPassword);
+    if (foundOldFormat) { // re-save it in the new format
+      debug_println("retrieveSsidAndPasswordPreference(): Converting from the old format");
+      writeSsidAndPasswordPreference(selectedSsid, retrievedPassword);
+    }
+  }
   return found;
 }
 
 void saveSsidAndPasswordPreference() {
-  debug_println("writeSsidAndPassword(): Writing SSID and password to non-volitile storage ");
+  writeSsidAndPasswordPreference(selectedSsid, ssidPasswordEntered);
+}
+
+void writeSsidAndPasswordPreference(String ssid, String password) {
+  debug_println("writeSsidAndPasswordPreference(): Writing SSID and password to non-volitile storage ");
   nvsPrefs.begin("WitController", false); // write mode
 
-  if (nvsInit) {
-    const char *key = ("ssid_"+selectedSsid).c_str();
-    String val = ssidPasswordEntered;
-    if (nvsPrefs.isKey(key)) {
-      nvsPrefs.remove(key);
-    }
-    nvsPrefs.putString(key, val);
-    debug_println("saveSsidAndPasswordPreference(): Saved:" + retrievedSsid + " pwd: " + val);
-  } else {
-    debug_println("writePreferences(): Non-volitile storage not initialised");
+  if (!nvsPrefs.isKey("nvsInit")) {  // e.g. the first password saved on a new device
+    nvsPrefs.putBool("nvsInit", true);
   }
+  nvsInit = true;
+
+  nvsPrefs.putString(ssidPreferenceKey('n', ssid).c_str(), ssid);
+  nvsPrefs.putString(ssidPreferenceKey('p', ssid).c_str(), password);
+
+  String oldKey = ssidPreferenceOldKey(ssid);
+  if ( (oldKey.length() <= 15) && (nvsPrefs.isKey(oldKey.c_str())) ) {
+    nvsPrefs.remove(oldKey.c_str());
+  }
+  debug_println("writeSsidAndPasswordPreference(): Saved:" + ssid + " pwd: " + password);
   nvsPrefs.end();
 }
 
@@ -1965,7 +2088,7 @@ void setup() {
   keypad.setHoldTime(KEYPAD_HOLD_TIME);
 
   debug_println("Sleep Enable Start"); 
-  esp_sleep_enable_ext0_wakeup(GPIO_NUM_13,0); //1 = High, 0 = Low
+  esp_sleep_enable_ext0_wakeup((gpio_num_t) ROTARY_ENCODER_BUTTON_PIN,0); //1 = High, 0 = Low  - wake on the encoder button
 
   keypadUseType = KEYPAD_USE_SELECT_SSID;
   encoderUseType = ENCODER_USE_OPERATION;
@@ -2392,8 +2515,11 @@ void doKeyPress(char key, bool pressed) {
         switch (key){
           case '0': case '1': case '2': case '3': case '4': 
           case '5': case '6': case '7': case '8': case '9':
-            if ( (key-'0') <= wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) {
+            if ( ((key-'0') > 0) // can't change lead
+            && ((key-'0') < wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) ) {  // positions are numbered from 0
               selectEditConsistList(key - '0');
+            } else {
+              debug_print("Edit Consist: no loco that can be changed at position "); debug_print(key); debug_println(". Ignored");
             }
             break;
           case '*':  // cancel
@@ -2852,8 +2978,10 @@ void doMenuCommand(char menuItem) {
         char key = menuCommand.charAt(startAt);
         if (menuCommand.length()>startAt) {
           if ( ((key-'0') > 0) // can't change lead
-          && ((key-'0') <= wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) ) {
+          && ((key-'0') < wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) ) {  // positions are numbered from 0
             selectEditConsistList(key - '0');
+          } else {
+            debug_print("Edit Consist: no loco that can be changed at position "); debug_print(key); debug_println(". Ignored");
           }
           writeOledSpeed();
         } else {
@@ -3174,10 +3302,12 @@ void releaseOneLoco(int multiThrottleIndex, String loco) {
 void releaseOneLocoByIndex(int multiThrottleIndex, int index) {
   debug_print("releaseOneLocoByIndex(): "); debug_print(multiThrottleIndex); debug_print(": "); debug_println(index);
   char multiThrottleIndexChar = getMultiThrottleChar(multiThrottleIndex);
-  if (index <= wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar)) {
+  if ( (index >= 0) && (index < wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar)) ) {  // positions are numbered from 0
     String loco = wiThrottleProtocol.getLocomotiveAtPosition(multiThrottleIndexChar, index);
     wiThrottleProtocol.releaseLocomotive(multiThrottleIndexChar, loco);
     resetFunctionLabels(multiThrottleIndex);
+  } else {
+    debug_print("releaseOneLocoByIndex(): no loco at position "); debug_print(index); debug_println(". Ignored");
   }
   debug_println("releaseOneLocoByIndex(): end");
 }
@@ -3297,6 +3427,10 @@ void doFunction(int multiThrottleIndex, int functionNumber, bool pressed) {
 void doFunction(int multiThrottleIndex, int functionNumber, bool pressed, bool force) {
   char multiThrottleIndexChar = getMultiThrottleChar(multiThrottleIndex);
   debug_print("doFunction(): multiThrottleIndex "); debug_println(multiThrottleIndex);
+  if ( (functionNumber < 0) || (functionNumber >= MAX_FUNCTIONS) ) {
+    debug_print("doFunction(): function "); debug_print(functionNumber); debug_println(" is not supported (0-31)");
+    return;
+  }
   if (wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar)>0) {
     if (force) {
       doFunctionWhichLocosInConsist(multiThrottleIndex, functionNumber, true, force);
@@ -3324,6 +3458,10 @@ void doFunctionWhichLocosInConsist(int multiThrottleIndex, int functionNumber, b
 }
 void doFunctionWhichLocosInConsist(int multiThrottleIndex, int functionNumber, bool pressed, bool force) {
   char multiThrottleIndexChar = getMultiThrottleChar(multiThrottleIndex);
+  if ( (functionNumber < 0) || (functionNumber >= MAX_FUNCTIONS) ) {
+    debug_print("doFunctionWhichLocosInConsist(): function "); debug_print(functionNumber); debug_println(" is not supported (0-31)");
+    return;
+  }
   if (functionFollow[multiThrottleIndex][functionNumber]==CONSIST_LEAD_LOCO) {
     wiThrottleProtocol.setFunction(multiThrottleIndexChar, "", functionNumber, pressed, force);
   } else {  // at the momemnt the only other option in CONSIST_ALL_LOCOS
@@ -3385,9 +3523,12 @@ void changeNumberOfThrottles(bool increase) {
     if (maxThrottles<1) {   /// can't have less than 1
       maxThrottles = 1;
     } else {
-      releaseAllLocos(maxThrottles+1);
+      // throttles are numbered from 0, so the one being removed is now number maxThrottles
+      debug_print("changeNumberOfThrottles(): now "); debug_print(maxThrottles);
+      debug_print(", releasing throttle "); debug_println(maxThrottles+1);
+      releaseAllLocos(maxThrottles);
       if (currentThrottleIndex>=maxThrottles) {
-        nextThrottle();
+        throttle(0);  // not nextThrottle(), which Guest Mode can block
       }
     }
   }
@@ -3645,7 +3786,7 @@ void writeOledFoundSSids(String soFar) {
   keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
   if (soFar == "") { // nothing entered yet
     clearOledArray();
-    for (int i=0; i<5 && i<foundSsidsCount; i++) {
+    for (int i=0; i<5 && ((page*5)+i)<foundSsidsCount; i++) {  // only networks found in this scan
       if (foundSsids[(page*5)+i].length()>0) {
         oledText[i] = String(i) + ": " + foundSsids[(page*5)+i] + "   (" + foundSsidRssis[(page*5)+i] + ")" ;
       }
@@ -3823,7 +3964,7 @@ void writeOledFunctionList(String soFar) {
 
 void writeOledEnterPassword() {
   keypadUseType = KEYPAD_USE_ENTER_SSID_PASSWORD;
-  encoderUseType = KEYPAD_USE_ENTER_SSID_PASSWORD;
+  encoderUseType = ENCODER_USE_SSID_PASSWORD;
   clearOledArray(); 
   String tempSsidPasswordEntered;
   tempSsidPasswordEntered = ssidPasswordEntered+ssidPasswordCurrentChar;
@@ -4183,7 +4324,7 @@ void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer) {
 }
 
 void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
-  writeOledArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, false);
+  writeOledArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, drawTopLine);
 }
 
 void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
@@ -4271,7 +4412,7 @@ void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool 
 }
 
 void clearOledArray() {
-  for (int i=0; i < 15; i++) {
+  for (unsigned int i=0; i < sizeof(oledTextInvert)/sizeof(oledTextInvert[0]); i++) {  // all lines, including the 3rd column
     oledText[i] = "";
     oledTextInvert[i] = false;
   }

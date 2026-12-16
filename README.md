@@ -520,7 +520,8 @@ See [change log](change_log.md#todo).
   * **8** = Track Power On/Off.
   * **9** = Extras. Followed by...
     * 0 then \# to toggle the action the the \# key does as a direct action, either to show the direct action key definitions, or the Function labels.  
-      * **1** to change the facing of locos in a consist.
+      * **1** to change the facing of the additional locos in a consist.
+        * The lead loco (0) isn't listed and can't be changed: the facing of the other locos is relative to it.
       * **3** to toggle the heartbeat check.
       * **4** to increase the number of available throttle (up to 6)
       * **5** to decrease the number of available throttle (down to 1)
@@ -1140,6 +1141,20 @@ Note: Custom menu commands are fully disabled in guest mode.
 
 <hr style="height: 1px;">
 
+### Automatic connection to a WiFi network
+
+``#define AUTO_CONNECT_TO_FIRST_DEFINED_SERVER true``
+
+After the WiFi scan, automatically connect to the first SSID listed in your ``config_network.h``, if it is found. Otherwise the list of found SSIDs is shown. By default this option is disabled.
+
+``#define AUTO_CONNECT_TO_ANY_DEFINED_SERVER true``
+
+After the WiFi scan, automatically connect to the first of the SSIDs listed in your ``config_network.h``, in the order they are listed, that is found. For example, if the first SSID isn't in range but the second is, it connects to the second. If none is found, the list of found SSIDs is shown. This includes what ``AUTO_CONNECT_TO_FIRST_DEFINED_SERVER`` does, and takes precedence over it if both are set. By default this option is disabled.
+
+Neither option applies if ``BYPASS_WIFI_SCAN_ON_STARTUP`` is enabled, because there is no scan to find which SSIDs are in range.
+
+<hr style="height: 1px;">
+
 ### WiFi Scanning options
 
 ``#define USE_FAST_WIFI_SCAN_METHOD true``
@@ -1148,11 +1163,13 @@ To do a Fast Scan for SSIDs, uncomment or add the line above in your ``config_ne
 
 ``#define SORT_WIFI_NETWORKS true``
 
-The 'found' SSIDs will not be sorted by default (from version v1.98). To restore this feature, uncomment or add the line above in your ``config_network.h``.  If enabled, the SSIDs are sorted by signal strength. By default this option is disabled.
+The 'found' SSIDs will not be sorted by default (from version v1.98). They are listed in the order the scan returns them. To sort them, uncomment or add the line above in your ``config_network.h``. SSIDs listed in your ``config_network.h`` are then shown first, in the order they are listed there, followed by the rest by signal strength, strongest first. By default this option is disabled.
+
+Up to 60 'found' SSIDs are listed. If more are found, the weakest are left out, whether or not they are sorted. SSIDs listed in your ``config_network.h`` are always kept.
 
 > [!NOTE]
 >
-> Sorting can't be used if the Fast Scan is enabled.
+> ``SORT_WIFI_NETWORKS`` also makes the throttle connect to the strongest access point when several share the same SSID (for example mesh networks), but only if Fast Scan is not enabled. With Fast Scan enabled, it connects to the first access point found. Sorting the list of 'found' SSIDs works with either scan method.
 
 ``#define BYPASS_WIFI_SCAN_ON_STARTUP true``
 
