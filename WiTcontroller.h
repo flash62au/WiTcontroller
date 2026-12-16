@@ -193,7 +193,29 @@ void setAppnameForOled(void);
 void receivingServerInfoOled(int, int);
 void setMenuTextForOled(int);
 void refreshOled();
+
+void writeOledBrowsingForSsids(int count);
+void writeOledNoFoundSsids();
 void writeOledFoundSSids(String);
+void writeOledListedSsids();
+void writeOledConnectingToSsid();
+void writeOledTryingToConnectToSsid(int count);
+void writeOledConnectedToSsid();
+void writeOledBonjourSetupFailed();
+void writeOledConnectionToSsidFailed();
+
+void writeOledBrowsingForWitServices(int count);
+void writeOledBypassWitServiceBrowsing();
+void writeOledNoWitServicesFound();
+void writeOledWitServicesFound();
+void writeOledConnectingToWitService();
+void writeOledConnectionToWitServiceFailed();
+void writeOledConnectedToWitService();
+void writeOledEnterWitServer();
+void writeOledDisconnectWitServer();
+
+void writeOledAppStart();
+
 void writeOledRoster(String);
 void writeOledTurnoutList(String, TurnoutAction);
 void writeOledRouteList(String);
