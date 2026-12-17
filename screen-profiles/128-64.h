@@ -28,7 +28,7 @@
    #define SCREEN_LINE_QUESTION_ENTRY 3
 
    #define SCREEN_LINE_ENTRY_QUESTION 0
-   #define SCREEN_LINE_ENTRY 7
+   #define SCREEN_LINE_ENTRY 6
 
    // ------------------------------ //
    #define SCREEN_WIDTH 128
@@ -41,7 +41,7 @@
 
    #define SCREEN_X_LOCOS 9
    #if USE_LARGER_FONT_FOR_LOCOS
-      #define SCREEN_Y_LOCOS 18
+      #define SCREEN_Y_LOCOS 13
    #else
       #define SCREEN_Y_LOCOS 11
    #endif

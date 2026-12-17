@@ -4194,7 +4194,7 @@ void writeOledMenu(String soFar, bool primeMenu) {
     int j = 0;
     for (int i=1+offset; i<10+offset; i++) {
       #if SCREEN_MAX_COLUMNS != 1
-        j = (i<6+offset) ? i-offset : i+1-offset;
+        j = i <= (SCREEN_MAX_LINES_IN_MENU+offset) ? i-offset : i+1-offset;
       #else
         j = i-offset;
       #endif
@@ -4665,7 +4665,7 @@ void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool 
 
     y = y + 10;
     // if ((i==5) || (i==11)) {
-    if ((i == SCREEN_MAX_LINES_IN_MENU+1) || (i == (SCREEN_MAX_LINES_IN_MENU*2)+1)) {
+    if ((i == SCREEN_MAX_LINES_IN_MENU) || (i == (SCREEN_MAX_LINES_IN_MENU*2)+1)) {
       x = x + xInc;
       y = 10;
     }
