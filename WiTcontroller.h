@@ -16,6 +16,7 @@ extern bool menuCommandStarted;
 extern String menuCommand;
 extern bool menuIsShowing;
 extern bool menuIsScrollingPossible;
+extern bool forceScrollThisPage;
 
 extern String oledText[];
 extern bool oledTextInvert[];
@@ -142,6 +143,10 @@ bool guestModeAllowsAdditionalButton(int);
 
 void setup(void);
 void loop(void);
+
+void checkMenuScrollingRefreshCounters();
+void resetMenuScrollingRefreshCounters();
+void resetMenuScrollingRefreshCounter(bool counter);
 
 void doKeyPress(char, bool);
 void doDirectCommand (char, bool);

@@ -260,6 +260,10 @@
 // • U8G2_R2: 180 degrees clockwise (Inverted Landscape)
 // • U8G2_R3: 270 degrees clockwise (Inverted Portrait)
 
+// Support for a 90 degree rotated 128x64 display is available (i.e. 64x128)
+// To use it, select an appropriate rotated constructor above and add/uncomment the following line
+// #define SCREEN_SIZE SCREEN_64_128
+
 // *******************************************************************************************************************
 // Debugging
 

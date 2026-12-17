@@ -158,7 +158,8 @@ While the basic form is simple, the design is flexible and you can add several a
 ![Assembly diagram - Optional Battery Monitor and Additional Buttons](images/WiTcontroller%20-%20Optional%20battery%20monitor.png)
 
 *Pinouts for the Rotary Encoder + oLED combo board*
-![Assembly diagram - Rotary Encoder + oLED combo board](images/WiTcontroller%20-%20encoder%20oled%20combo.png)
+![Assembly diagram - Rotary Encoder + oLED combo board](images/WiTcontroller%20-%20encoder%20oled%20combo.png)  
+Note: Support for a 90 degree rotated 128x64 display is available (i.e. 64x128)  See the [description below](#rotated-display).
 
 > [!WARNING]
 > *Different keypad manufacturers may arrange the pins on the base of the keypad differently to the examples above.* <br/> See notes in the [Default Pins for the keypads](#default-pins-for-the-keypads)  section below.
@@ -1178,6 +1179,16 @@ This option to allows you to bypass the initial WiFi scan.  The WiTcontroller wi
 > [!NOTE]
 >
 > Some ESP32s seem to have an intermitient WiFi problem that causes the WifI Scan to lockup the device.  This option may be may be useful in this situation.
+
+<hr style="height: 1px;">
+
+### Rotated Display
+
+Support for a 90 degree rotated 128x64 display is available (i.e. 64x128)
+To use it, select an appropriate rotated constructor above and add/uncomment the following line
+``#define SCREEN_SIZE SCREEN_64_128``
+
+This is mostly useful for the boards that combine an oLED, Rotarty Encoder and two buttons.
 
 <hr style="height: 1px;">
 

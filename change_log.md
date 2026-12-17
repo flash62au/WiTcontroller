@@ -7,6 +7,12 @@
 
 ## Versions
 
+### V1.125 (2026-12-17)
+
+- Added the concept of screen profiles.  Only two available for the moment: `SCREEN_128_64` and `SCREEN_64_128`.  Defaults to `SCREEN_128_64`.  
+  Use `#define SCREEN_SIZE SCREEN_64_128`  
+  This is not completely ready, so it is available, but I will not do a release yet.
+
 ### V1.124 (2026-12-14)
 
 - Added GUEST_MODE_ALLOWED_BUTTON_PINS to limit which additional buttons work in guest mode. All are allowed if it is not defined.
