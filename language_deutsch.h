@@ -15,28 +15,28 @@
   #define MENU_TEXT_SHOW_DIRECT                         "              # Direkt anzeigen"               // "# Show Direct"
 #endif
 #ifndef MENU_TEXT_ROSTER
-  #define MENU_TEXT_ROSTER                              "* Abbrechen   0-9   #Seite"                    // "* Cancel 0-9 #Pg"
+  #define MENU_TEXT_ROSTER                              "* Abbrechen   0-?   #Seite"                    // "* Cancel 0-? #Pg"
 #endif
 #ifndef MENU_TEXT_TURNOUT_LIST
-  #define MENU_TEXT_TURNOUT_LIST                        "* Abbrechen   0-9   #Seite"                    // "* Cancel 0-9 #Pg"
+  #define MENU_TEXT_TURNOUT_LIST                        "* Abbrechen   0-?   #Seite"                    // "* Cancel 0-? #Pg"
 #endif
 #ifndef MENU_TEXT_ROUTE_LIST
-  #define MENU_TEXT_ROUTE_LIST                          "* Abbrechen   0-9   #Seite"                    // "* Cancel 0-9 #Pg"
+  #define MENU_TEXT_ROUTE_LIST                          "* Abbrechen   0-?   #Seite"                    // "* Cancel 0-? #Pg"
 #endif
 #ifndef MENU_TEXT_FUNCTION_LIST
-  #define MENU_TEXT_FUNCTION_LIST                       "* Abbrechen   0-9   #Seite"                    // "* Cancel 0-9 #Pg"
+  #define MENU_TEXT_FUNCTION_LIST                       "* Abbrechen   0-?   #Seite"                    // "* Cancel 0-? #Pg"
 #endif
 #ifndef MENU_TEXT_SELECT_WIT_SERVICE
-  #define MENU_TEXT_SELECT_WIT_SERVICE                  "0-4  * ?  # andere IP    @ AUS"             // "0-4 * Refrsh # Entry E.btn OFF"
+  #define MENU_TEXT_SELECT_WIT_SERVICE                  "0-?  * ?  # andere IP    @ AUS"             // "0-? * Refrsh # Entry E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_WIT_ENTRY
-  #define MENU_TEXT_SELECT_WIT_ENTRY                    "0-9  * Entf  # Verbinde  @ AUS"                // "0-9 * Back # Go E.btn OFF"
+  #define MENU_TEXT_SELECT_WIT_ENTRY                    "0-?  * Entf  # Verbinde  @ AUS"                // "0-? * Back # Go E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_SSIDS
-  #define MENU_TEXT_SELECT_SSIDS                        "0-9         # Suche         @ AUS"             // "0-9 # Search E.btn OFF"
+  #define MENU_TEXT_SELECT_SSIDS                        "0-?         # Suche         @ AUS"             // "0-? # Search E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_SSIDS_FROM_FOUND
-  #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND             "0-4  * Liste  # Seite  @ AUS"                  // "0-4 * List # Pg E.btn OFF"
+  #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND             "0-?  * Liste  # Seite  @ AUS"                  // "0-? * List # Pg E.btn OFF"
 #endif
 #ifndef MENU_TEXT_ENTER_SSID_PASSWORD
   #define MENU_TEXT_ENTER_SSID_PASSWORD                 "E Bchst @ Ausw # Verb * Zur."                  // "E Chrs E.btn Slct # Go * Bck"

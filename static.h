@@ -103,28 +103,28 @@ Keypad keypad = Keypad( makeKeymap(keys), pin_rows, pin_column, ROW_NUM, COLUMN_
    #define MENU_TEXT_SHOW_DIRECT               "                  # Show Direct"
 #endif
 #ifndef MENU_TEXT_ROSTER
-   #define MENU_TEXT_ROSTER                    "* Cancel      0-9      #Pg"
+   #define MENU_TEXT_ROSTER                    "* Cancel      0-?      #Pg"
 #endif
 #ifndef MENU_TEXT_TURNOUT_LIST
-   #define MENU_TEXT_TURNOUT_LIST              "* Cancel      0-9      #Pg"
+   #define MENU_TEXT_TURNOUT_LIST              "* Cancel      0-?      #Pg"
 #endif
 #ifndef MENU_TEXT_ROUTE_LIST
-   #define MENU_TEXT_ROUTE_LIST                "* Cancel      0-9      #Pg"
+   #define MENU_TEXT_ROUTE_LIST                "* Cancel      0-?      #Pg"
 #endif
 #ifndef MENU_TEXT_FUNCTION_LIST
-   #define MENU_TEXT_FUNCTION_LIST             "* Cancel      0-9      #Pg"
+   #define MENU_TEXT_FUNCTION_LIST             "* Cancel      0-?      #Pg"
 #endif
 #ifndef MENU_TEXT_SELECT_WIT_SERVICE
-   #define MENU_TEXT_SELECT_WIT_SERVICE        "0-4 * Refrsh # Entry E.btn OFF"
+   #define MENU_TEXT_SELECT_WIT_SERVICE        "0-? * Refrsh # Entry E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_WIT_ENTRY
-   #define MENU_TEXT_SELECT_WIT_ENTRY          "0-9   * Back  # Go   E.btn OFF"
+   #define MENU_TEXT_SELECT_WIT_ENTRY          "0-?   * Back  # Go   E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_SSIDS
-   #define MENU_TEXT_SELECT_SSIDS              "0-9     # Search      E.btn OFF"
+   #define MENU_TEXT_SELECT_SSIDS              "0-?     # Search      E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_SSIDS_FROM_FOUND
-   #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND   "0-4    * List  # Pg   E.btn OFF"
+   #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND   "0-?    * List  # Pg   E.btn OFF"
 #endif
 #ifndef MENU_TEXT_ENTER_SSID_PASSWORD
    #define MENU_TEXT_ENTER_SSID_PASSWORD       "E Chrs  E.btn Slct  # Go  * Bck"

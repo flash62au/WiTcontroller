@@ -4665,10 +4665,18 @@ void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool 
 
     y = y + 10;
     // if ((i==5) || (i==11)) {
-    if ((i == SCREEN_MAX_LINES_IN_MENU) || (i == (SCREEN_MAX_LINES_IN_MENU*2)+1)) {
-      x = x + xInc;
-      y = 10;
-    }
+    #if SCREEN_MAX_COLUMNS != 1
+      if ((i == SCREEN_MAX_LINES_IN_MENU) || (i == (SCREEN_MAX_LINES_IN_MENU*2)+1)) {
+        x = x + xInc;
+        y = 10;
+      }
+    #else
+      if ((i == SCREEN_MAX_LINES_IN_MENU+1) || (i == (SCREEN_MAX_LINES_IN_MENU*2)+1)) {
+        x = x + xInc;
+        y = 10;
+      }
+    #endif
+
   }
 
   if (drawTopLine) { // default top line

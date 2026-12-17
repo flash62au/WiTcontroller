@@ -429,6 +429,7 @@
 
 ## TODO
 
+- Isolate the oledText[] from the menu options text
 - Remove the need to press '#' on the drop loco screen, if drop by index is enabled (the default)
 - Show the battery state on the connect screens
 - Use the encoder to select menu items
