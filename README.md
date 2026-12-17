@@ -895,6 +895,24 @@ This one works with a 2.42 inch SSD1309 based oLED
 
 See [config_buttons_example.h](config_buttons_example.h) for more information.
 
+Rotation Reference:
+
+* `U8G2_R0`: No rotation (Landscape)
+* `U8G2_R1`: 90 degrees clockwise (Portrait)
+* `U8G2_R2`: 180 degrees clockwise (Inverted Landscape)
+* `U8G2_R3`: 270 degrees clockwise (Inverted Portrait)
+
+<hr style="height: 1px;">
+
+### Rotated Display
+
+Support for a 90 degree rotated 128x64 display is available (i.e. 64x128)
+To use it, select an appropriate rotated u8g2 display constructor above and add/uncomment the following line  
+``#define SCREEN_SIZE SCREEN_64_128``
+
+This is useful for the boards that combine an oLED, Rotary Encoder and two buttons.
+![Rotated Display](./images/combined-oled-and-encoder.png)
+
 <hr style="height: 1px;">
 
 ### Optional use of a potentiometer (pot) instead of the encoder for the throttle
@@ -1179,16 +1197,6 @@ This option to allows you to bypass the initial WiFi scan.  The WiTcontroller wi
 > [!NOTE]
 >
 > Some ESP32s seem to have an intermitient WiFi problem that causes the WifI Scan to lockup the device.  This option may be may be useful in this situation.
-
-<hr style="height: 1px;">
-
-### Rotated Display
-
-Support for a 90 degree rotated 128x64 display is available (i.e. 64x128)
-To use it, select an appropriate rotated constructor above and add/uncomment the following line
-``#define SCREEN_SIZE SCREEN_64_128``
-
-This is mostly useful for the boards that combine an oLED, Rotarty Encoder and two buttons.
 
 <hr style="height: 1px;">
 
