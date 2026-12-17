@@ -35,7 +35,7 @@
   #define MENU_TEXT_SELECT_SSIDS                        "0-9         # 搜索        按下旋钮关闭"             // "0-9 # Search E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_SSIDS_FROM_FOUND
-  #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND             "0-4  9 列表  # 翻页  按下旋钮 关闭"                  // "0-4 9 List # Pg E.btn OFF"
+  #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND             "0-4  * 列表  # 翻页  按下旋钮 关闭"                  // "0-4 * List # Pg E.btn OFF"
 #endif
 #ifndef MENU_TEXT_ENTER_SSID_PASSWORD
   #define MENU_TEXT_ENTER_SSID_PASSWORD                 "旋钮选字符    # 确认   * 返回"                  // "E Chrs E.btn Slct # Go * Bck"

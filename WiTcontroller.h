@@ -2,7 +2,7 @@
 // DO NOT alter this file
 // 
 
-#define maxFoundWitServers 5     // must be 5 for the moment
+#define maxFoundWitServers 10
 #define maxFoundSsids 60     // must be a multiple of 5
 #define maxRoster 70     // must be a multiple of 10
 #define maxTurnoutList 60     // must be a multiple of 10

@@ -124,7 +124,7 @@ Keypad keypad = Keypad( makeKeymap(keys), pin_rows, pin_column, ROW_NUM, COLUMN_
    #define MENU_TEXT_SELECT_SSIDS              "0-9     # Search      E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_SSIDS_FROM_FOUND
-   #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND   "0-4    9 List  # Pg   E.btn OFF"
+   #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND   "0-4    * List  # Pg   E.btn OFF"
 #endif
 #ifndef MENU_TEXT_ENTER_SSID_PASSWORD
    #define MENU_TEXT_ENTER_SSID_PASSWORD       "E Chrs  E.btn Slct  # Go  * Bck"
@@ -173,6 +173,11 @@ const int last_oled_screen_all_locos =        7;
 const int last_oled_screen_edit_consist =     8;
 const int last_oled_screen_direct_commands =  9;
 const int last_oled_screen_wit_servers     = 10;
+const int last_oled_screen_ssids_found_list= 11;
+const int last_oled_screen_ssids_listed    = 12;
+const int last_oled_screen_ssids_browsing  = 13;
+const int last_oled_screen_ssids_not_found = 14;
+const int last_oled_screen_ssids_connecting= 15;
 
 typedef enum ShowBattery {
     NONE = 0,
@@ -1256,6 +1261,9 @@ const char ssidPasswordBlankChar = 164;
 #ifndef USE_BATTERY_SLEEP_AT_PERCENT
    #define USE_BATTERY_SLEEP_AT_PERCENT 0
 #endif
+#ifndef BATTERY_SHOW_RANDOM_TEST_VALUE
+   #define BATTERY_SHOW_RANDOM_TEST_VALUE false
+#endif
 
 // ***************************************************
 //  ESPmDNS problem
@@ -1412,19 +1420,215 @@ const char ssidPasswordBlankChar = 164;
 // ***************************************************
 // Screen positioning
 
-#define SCREEN_LINE_APP_NAME 0
-#define SCREEN_LINE_VERSION 6
+#define SCREEN_128_64 0 // normal orientation
+#define SCREEN_64_128 1 // 90 degree rotation
 
-#define SCREEN_LINE_TITLE 0
+#ifndef SCREEN_SIZE
+   #define SCREEN_SIZE SCREEN_128_64
+#endif
 
-#define SCREEN_LINE_STATUS 1
-#define SCREEN_LINE_SUB_STATUS 2
-#define SCREEN_LINE_STATUS_FAIL 3
-#define SCREEN_LINE_PROGRESS_DOTS 3
+#if (SCREEN_SIZE == SCREEN_128_64)
 
-#define SCREEN_LINE_SSIDS_LISTED 10
+   #define SCREEN_MAX_LINES 6
+   #define SCREEN_MAX_LINES_IN_MENU 5
+   // #define SCREEN_MAX_COUNT_IN_SINGLE_COLUMN_MENU 5
+   #define SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU 10
+   #define SCREEN_MAX_COUNT_IN_TRIPLE_COLUMN_MENU 15
+   // #define SCREEN_MENU_START_LINE 0
+   #define SCREEN_LINE_MENU_OPTIONS 5 // line command description is on
+   #define SCREEN_LINE_MENU_OPTIONS_SCROLL false
+   #define SCREEN_MAX_COLUMNS 3
 
-#define SCREEN_LINE_QUESTION 1
-#define SCREEN_LINE_QUESTION_ENTRY 3
+   #define SCREEN_LINE_APP_NAME 0
+   #define SCREEN_LINE_VERSION 6
 
-#define SCREEN_LINE_MENU 5
+   #define SCREEN_LINE_TITLE 0
+
+   #define SCREEN_LINE_STATUS 1
+   #define SCREEN_LINE_SUB_STATUS 2
+   #define SCREEN_LINE_SUB_SUB_STATUS 2
+   #define SCREEN_LINE_STATUS_FAIL 3
+   #define SCREEN_LINE_PROGRESS_DOTS 3
+
+   #define SCREEN_LINE_SSIDS_LISTED 10
+
+   #define SCREEN_LINE_QUESTION 1
+   #define SCREEN_LINE_QUESTION_ENTRY 3
+
+   #define SCREEN_LINE_ENTRY_QUESTION 0
+   #define SCREEN_LINE_ENTRY 6
+
+   // ------------------------------ //
+   #define SCREEN_WIDTH 128
+   #define SCREEN_HEIGHT 64
+
+   // note: these are all the text left base positions (with exceptions noted)
+
+   #define SCREEN_X_THROTTLE_NO 2
+   #define SCREEN_Y_THROTTLE_NO 15
+
+   #define SCREEN_X_LOCOS 9
+   #if USE_LARGER_FONT_FOR_LOCOS
+      #define SCREEN_Y_LOCOS 18
+   #else
+      #define SCREEN_Y_LOCOS 11
+   #endif
+
+   #define SCREEN_X_POWER 1
+   #define SCREEN_Y_POWER 48
+
+   #define SCREEN_X_HEARTBEAT 14
+   #define SCREEN_Y_HEARTBEAT 49
+
+   #define SCREEN_X_DIRECTION 79
+   #define SCREEN_X_SPEED 77
+
+   #define SCREEN_FUNCTION_ROWS 1
+   #define SCREEN_X_FUNCTIONS 12
+   #if USE_LARGER_FONT_FOR_LOCOS
+      #define SCREEN_Y_FUNCTIONS 15
+      #define SCREEN_Y_SPEED 46
+      #define SCREEN_Y_DIRECTION 38
+   #else
+      #define SCREEN_Y_FUNCTIONS 13
+      #define SCREEN_Y_SPEED 45
+      #define SCREEN_Y_DIRECTION 36
+   #endif
+
+   #define SCREEN_X_NEXT_THROTTLE 119
+   #define SCREEN_Y_NEXT_THROTTLE 38
+   #define SCREEN_X_NEXT_THROTTLE_SPEED_AND_DIRECTION 97
+   #define SCREEN_Y_NEXT_THROTTLE_SPEED_AND_DIRECTION 48
+
+   #define SCREEN_X_BATTERY 120  // right bottom, not left bottom
+   #define SCREEN_Y_BATTERY 11
+
+   #define SCREEN_X_SPEED_STEP_MULTIPLIER 1
+   #define SCREEN_Y_SPEED_STEP_MULTIPLIER 38
+
+   #define SCREEN_X_GUEST_MODE 1
+   #define SCREEN_Y_GUEST_MODE 30
+
+   #define SCREEN_OLED_ARRAY_ALWAYS_TRIM false
+   // start points
+   #define SCREEN_X_OLED_ARRAY 0
+   #define SCREEN_Y_OLED_ARRAY 10
+   #define SCREEN_Y_OLED_ARRAY_1_COLUMN_INCREMENT 128
+   #define SCREEN_Y_OLED_ARRAY_2_COLUMN_INCREMENT 64
+   #define SCREEN_Y_OLED_ARRAY_3_COLUMN_INCREMENT 42
+   #define SCREEN_OLED_ARRAY_1_COLUMN_MAX_ROWS 6
+   #define SCREEN_OLED_ARRAY_2_COLUMN_MAX_ROWS 12
+   #define SCREEN_OLED_ARRAY_3_COLUMN_MAX_ROWS 18
+   #define SCREEN_OLED_ARRAY_1_COLUMN_TRIM_AT 26
+   #define SCREEN_OLED_ARRAY_2_COLUMN_TRIM_AT 11
+   #define SCREEN_OLED_ARRAY_3_COLUMN_TRIM_AT 8
+
+   #define SCREEN_X_TOP_LINE 0
+   #define SCREEN_Y_TOP_LINE 11
+   #define SCREEN_X_BOTTOM_LINE 0
+   #define SCREEN_Y_BOTTOM_LINE 51
+
+
+#else
+
+   #define SCREEN_MAX_LINES 12
+   #define SCREEN_MAX_LINES_IN_MENU 10
+   // #define SCREEN_MAX_COUNT_IN_SINGLE_COLUMN_MENU 10
+   #define SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU 20
+   #define SCREEN_MAX_COUNT_IN_TRIPLE_COLUMN_MENU 30
+   // #define SCREEN_MENU_START_LINE 0
+   #define SCREEN_LINE_MENU_OPTIONS 11 // line command description is on
+   #define SCREEN_LINE_MENU_OPTIONS_SCROLL true
+   #define SCREEN_MAX_COLUMNS 1 // too narrow for 2 or 3 columns
+
+   #define SCREEN_LINE_APP_NAME 0
+   #define SCREEN_LINE_VERSION 12
+
+   #define SCREEN_LINE_TITLE 0
+
+   #define SCREEN_LINE_STATUS 1
+   #define SCREEN_LINE_SUB_STATUS 2
+   #define SCREEN_LINE_SUB_SUB_STATUS 2
+   #define SCREEN_LINE_STATUS_FAIL 3
+   #define SCREEN_LINE_PROGRESS_DOTS 3
+
+   #define SCREEN_LINE_SSIDS_LISTED 11
+
+   #define SCREEN_LINE_QUESTION 1
+   #define SCREEN_LINE_QUESTION_ENTRY 3
+
+   #define SCREEN_LINE_ENTRY_QUESTION 0
+   #define SCREEN_LINE_ENTRY 1
+   
+
+   // ------------------------------ //
+   #define SCREEN_WIDTH 64
+   #define SCREEN_HEIGHT 128
+
+   // note: these are all the text left base positions (with exceptions noted)
+
+   #define SCREEN_X_THROTTLE_NO 2
+   #define SCREEN_Y_THROTTLE_NO 15
+
+   #define SCREEN_X_LOCOS 9
+   #if USE_LARGER_FONT_FOR_LOCOS
+      #define SCREEN_Y_LOCOS 18
+   #else
+      #define SCREEN_Y_LOCOS 11
+   #endif
+
+   #define SCREEN_X_POWER 1
+   #define SCREEN_Y_POWER 108
+
+   #define SCREEN_X_HEARTBEAT 14
+   #define SCREEN_Y_HEARTBEAT 109
+
+   #define SCREEN_X_DIRECTION 20
+   #define SCREEN_X_SPEED 58
+
+   #define SCREEN_FUNCTION_ROWS 2
+   #define SCREEN_X_FUNCTIONS 12
+   #if USE_LARGER_FONT_FOR_LOCOS
+      #define SCREEN_Y_FUNCTIONS 15
+      #define SCREEN_Y_SPEED 54
+      #define SCREEN_Y_DIRECTION 69
+   #else
+      #define SCREEN_Y_FUNCTIONS 13
+      #define SCREEN_Y_SPEED 53
+      #define SCREEN_Y_DIRECTION 68
+   #endif
+
+   #define SCREEN_X_NEXT_THROTTLE 68
+   #define SCREEN_Y_NEXT_THROTTLE 90
+   #define SCREEN_X_NEXT_THROTTLE_SPEED_AND_DIRECTION 32
+   #define SCREEN_Y_NEXT_THROTTLE_SPEED_AND_DIRECTION 98
+
+   #define SCREEN_X_BATTERY 60  // right bottom, not left bottom
+   #define SCREEN_Y_BATTERY 109
+
+   #define SCREEN_X_SPEED_STEP_MULTIPLIER 1
+   #define SCREEN_Y_SPEED_STEP_MULTIPLIER 98
+
+   #define SCREEN_X_GUEST_MODE 1
+   #define SCREEN_Y_GUEST_MODE 88
+
+   #define SCREEN_OLED_ARRAY_ALWAYS_TRIM true
+   // start points
+   #define SCREEN_X_OLED_ARRAY 0
+   #define SCREEN_Y_OLED_ARRAY 10
+   #define SCREEN_Y_OLED_ARRAY_1_COLUMN_INCREMENT 64
+   #define SCREEN_Y_OLED_ARRAY_2_COLUMN_INCREMENT 32
+   #define SCREEN_Y_OLED_ARRAY_3_COLUMN_INCREMENT 16
+   #define SCREEN_OLED_ARRAY_1_COLUMN_MAX_ROWS 12
+   #define SCREEN_OLED_ARRAY_2_COLUMN_MAX_ROWS 24
+   #define SCREEN_OLED_ARRAY_3_COLUMN_MAX_ROWS 36
+   #define SCREEN_OLED_ARRAY_1_COLUMN_TRIM_AT 13
+   #define SCREEN_OLED_ARRAY_2_COLUMN_TRIM_AT 6
+   #define SCREEN_OLED_ARRAY_3_COLUMN_TRIM_AT 4
+
+   #define SCREEN_X_TOP_LINE 0
+   #define SCREEN_Y_TOP_LINE 11
+   #define SCREEN_X_BOTTOM_LINE 0
+   #define SCREEN_Y_BOTTOM_LINE 111
+
+#endif

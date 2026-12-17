@@ -36,7 +36,7 @@
   #define MENU_TEXT_SELECT_SSIDS                        "0-9       # Zoeken  E.Knop UIT"                // "0-9 # Search E.btn OFF"
 #endif
 #ifndef MENU_TEXT_SELECT_SSIDS_FROM_FOUND
-  #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND             "0-4 9 Lijst  # Pag.  E.Knop UIT"               // "0-4 9 List # Pg E.btn OFF"
+  #define MENU_TEXT_SELECT_SSIDS_FROM_FOUND             "0-4  * Lijst  # Pag.  E.Knop UIT"               // "0-4 * List # Pg E.btn OFF"
 #endif
 #ifndef MENU_TEXT_ENTER_SSID_PASSWORD
   #define MENU_TEXT_ENTER_SSID_PASSWORD                 "E.Knop Kies  # Verb.  * Terug"                 // "E Chrs E.btn Slct # Go * Bck"
