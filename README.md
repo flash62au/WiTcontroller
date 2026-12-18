@@ -170,7 +170,7 @@ Note: Support for a 90 degree rotated 128x64 display is available (i.e. 64x128) 
 
 #### Default ESP32 and WiTcontroller pins
 
-<details>
+<details markdown="1">
 
 <summary>Click to expand to see a table of the default pinouts</summary>
 
@@ -220,13 +220,14 @@ VN  39                                  AB10*
 
 * Requires an external pullup resistor
 ```
+
 </details>
 
 <br />
 
 #### Default Pins for the keypads
 
-<details>
+<details markdown="1">
 
 <summary>Click to expand to see a table of the Default Pins for the keypads</summary>
 
@@ -250,7 +251,7 @@ So it is important to make sure the pins on the keypad are
 correctly identified and adjusted as needed.
 
 ```
- 
+
 </details>
 
 ---
@@ -404,11 +405,11 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
 
 ### Version Notes
 
-<details>
+<details markdown="1">
 
 <summary>Click to expand</summary>
 
-* WiTcontroller version 1.83 includes a new way to add additional buttons. (see below) The old way will continue to work, but conversion to the new format is recommended.<br/><br/>
+* WiTcontroller version 1.83 includes a new way to add additional buttons. (see below) The old way will continue to work, but conversion to the new format is recommended.<br/>
 This change allows up to a total of 11 additional buttons, but some of the extra pins may be in use for the 4x4 keypad, the battery test, etc.<br/>
 * WiTcontroller version 1.82 or later requires WiThrottleProtocol version 1.1.26 or later.<br/>
 * WiTcontroller version 1.73 or later is recommended to use WiThrottleProtocol version 1.1.25 or later to address a bug in heartbeat send, but only seen with JMRI WiThrottle.<br/>
