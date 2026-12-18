@@ -300,20 +300,36 @@ And for a very different take on what is possible by extending the design, have 
 
 The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
 
-**Visual Studio Code (VSC)** can be used instead of the Arduino IDE, and is actually my preferred IDE, but no instructions are included here.  Contact me if you need assistance with VSC.
+**Visual Studio Code (VSC)** can be used instead of the Arduino IDE, and is actually my preferred IDE. Contact me if you need assistance with VSC.
 
-1. Download the **Arduino IDE**.
-    * Available from  https://support.arduino.cc/hc/en-us/articles/360019833020-Download-and-install-Arduino-IDE
+1. Choice of IDE
 
-2. Download the **esp32** *boards* in the Arduino IDE.
-    * Add the esp322 support with the following instructions:  (See here for detailed instructions: [https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/](https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/ )
-        * In the Arduino IDE, go to *File* > *Preferences*
-        * Enter the following into the 'Additional Board Manager URLs' field:  [https://dl.espressif.com/dl/package_esp32_index.json](https://dl.espressif.com/dl/package_esp32_index.json
-    * Then Use the *Boards Manager* in the *Arduino IDE* to install the esp32 board support
-        * *Tools* > *Board* > *Boards Manager*
-        * Search for "esp32" by Expressive Systems.  Install version 3.2.0 or later. Version 3.3.0 is recommended.  (Later versions work, but go back to this 3.2.0 if you have problems.) (Eralier versions work, but 3.2.0 or later is required if you want to use 2.4gHz WiFi channels greater than 10. See notes below. )
+    a. Using the **Arduino IDE**.
 
-3. Download or clone *this* repository. <br/> (Note: if you 'clone' initially, it is easier to receive updates to the code by doing a 'fetch' subsequently.  See Notes below.)
+    1. Download the **Arduino IDE**.
+        * Available from [https://support.arduino.cc/hc/en-us/articles/360019833020-Download-and-install-Arduino-IDE](https://support.arduino.cc/hc/en-us/articles/360019833020-Download-and-install-Arduino-IDE)
+
+    2. Download the **esp32** *boards* in the Arduino IDE.
+        * Add the esp322 support with the following instructions:  (See here for detailed instructions: [https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/](https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/ )
+            * In the Arduino IDE, go to *File* > *Preferences*
+            * Enter the following into the 'Additional Board Manager URLs' field:  [https://dl.espressif.com/dl/package_esp32_index.json](https://dl.espressif.com/dl/package_esp32_index.json)
+        * Then Use the *Boards Manager* in the *Arduino IDE* to install the esp32 board support
+            * *Tools* > *Board* > *Boards Manager*
+            * Search for "esp32" by Expressive Systems.  Install version 3.2.0 or later. Version 3.3.0 is recommended.  (Later versions work, but go back to this 3.2.0 if you have problems.) (Eralier versions work, but 3.2.0 or later is required if you want to use 2.4gHz WiFi channels greater than 10. See notes below. )
+
+    or
+
+    b. Using the **Visual Studio Code (VSC)**.
+
+    1. Download and install the latest version of [Visual Studio Code from Microsoft](https://code.visualstudio.com/) on your PC
+    2. Run VSCode and click on the 'extensions' icon on the left. Install "PlatformIO IDE for VSCode"  
+    ![PlatformIO](./images/vscode-pio.png)
+    3. Once installed, select `PlatformIO` in the left menu
+    4. Select `Quick Access` -> `PIO Home` -> `Libraries` and install the libraries listed below for the Arduino IDE.
+    5. You should not need to install any boards, but if you do select `Quick Access` -> `PIO Home` -> `Boards` and install the boards listed below for the Arduino IDE.
+
+2. Download or clone *this* repository.  
+    (Note: if you 'clone' initially, it is easier to receive updates to the code by doing a 'fetch' subsequently.  See Notes below.)
     * Option - Clone - **First Time**  ***Recommended***
        * Install *GitHub Desktop* from [https://desktop.github.com/](https://desktop.github.com/)
        * Create a free account on GitHub and authorise the app to allow it to connect top GitHub
@@ -328,46 +344,58 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
        * Click the green "Code" button and select download zip
        * Extract the zip file to a local folder.  The default folder for the Arduino usually looks like `...<username>\Documents\Arduino\`. This is a good, but not essential, place to put it.
 
-4. Load the needed libraries to your PC. <br/> These *MUST BE* loaded from the *Library Manager* in the *Arduino IDE*. 
-    * *U8g2lib.h* -  Search for "U8g2".   Install version 2.35.30 or later. <br/> (later versions should work, but go back to this 2.35.30 if you have problems.)
+3. Load the needed libraries to your PC.  
+    These *MUST BE* loaded from the *Library Manager* in the *Arduino IDE*.  
+    * *U8g2lib.h* -  Search for "U8g2".   Install version 2.35.30 or later.  
+    (later versions should work, but go back to this 2.35.30 if you have problems.)
     * *AiEsp32RotaryEncoder.h* - search for "Ai Esp32 Rotary Encoder".  Install Version 1.6
-    * *Keypad.h* - Search for "Keypad" by Mark Stanley.  Install version 3.1.1 or later. <br/> (later versions should work, but go back to this 3.1.1 if you have problems.)
-    * *WiThrottleProtocol.h* - Search for "WiThrottleProtocol" (not "WiThrottle").  Install the latest version available. <br/> (see *version notes* below for which versions of WiTcontroller require which versions of the library.)
+    * *Keypad.h* - Search for "Keypad" by Mark Stanley.  Install version 3.1.1 or later.  
+    (later versions should work, but go back to this 3.1.1 if you have problems.)
+    * *WiThrottleProtocol.h* - Search for "WiThrottleProtocol" (not "WiThrottle").  Install the latest version available.  
+    (see *version notes* below for which versions of WiTcontroller require which versions of the library.)  
+    Note:  
+    **DO NOT** download these libraries *directly*. Use the *Library Manager*. <br/> **DO NOT** put them in the WiTcontroller folder.
 
-      Note: <br/> **DO NOT** download these libraries *directly*. Use the *Library Manager*. <br/> **DO NOT** put them in the WiTcontroller folder.
-
-5. These should have been automatically installed when you downloaded the esp32 boards. <br/> *YOU SHOULD NOT NEED TO DO ANYTHING SPECIFIC TO GET THESE*
+4. These should have been automatically installed when you downloaded the esp32 boards.  
+    *YOU SHOULD NOT NEED TO DO ANYTHING SPECIFIC TO GET THESE*
     * *WiFi.h*  - [https://github.com/espressif/arduino-esp32/tree/master/libraries/WiFi](https://github.com/espressif/arduino-esp32/tree/master/libraries/WiFi)
     * *ESPmDNS.h* - [https://github.com/espressif/arduino-esp32/blob/master/libraries/ESPmDNS](https://github.com/espressif/arduino-esp32/blob/master/libraries/ESPmDNS)
-    * *Preferences.h*
+    * *Preferences.h*  
+      Notes:  
+      **DO NOT** download these libraries *directly*. Use the *Boards Manager*. <br/> **DO NOT** put them in the WiTcontroller folder. <br/> These libraries do not appear in your list of libraries, but will be available to use regardless. (The files are actually buried away in a subfolder of the ESP32 Boards library.)
 
-      Notes: <br/> **DO NOT** download these libraries *directly*. Use the *Boards Manager*. <br/> **DO NOT** put them in the WiTcontroller folder. <br/> These libraries do not appear in your list of libraries, but will be available to use regardless. (The files are actually buried away in a subfolder of the ESP32 Boards library.)
-
-6. Copy and rename the two example config files. <br/> You will need to use a *File Manger* type of app on the PC to do this.
+5. Copy and rename the two example config files. <br/> You will need to use a *File Manger* type of app on the PC to do this.
     * Copy ``config_network_example.h`` to a new file ``config_network.h``
     * Copy ``config_buttons_example.h`` to a new file ``config_buttons.h``
 
-      Alternately, you can use the experimental [button configuration generator page](https://flash62au.github.io/WiTcontroller/config_buttons_generator.html) to create the ``config_buttons.h`` for you. And the experimental [network configuration generator page](https://flash62au.github.io/WiTcontroller/config_network_generator.html) to create the ``config_network.h`` for you.
+      Alternately, you can use the experimental [button configuration generator page](https://flash62au.github.io/WiTcontroller/config_buttons_generator.html) to create the ``config_buttons.h`` for you. And the experimental [network configuration generator page](https://flash62au.github.io/WiTcontroller/config_network_generator.html) to create the ``config_network.h`` for you.  
+      Note:  
+      These new files are not included in the download, so that you can personalise your configuration without fear that your configurations will be overridden if you update (download again) the WiTcontoller code.
 
-      Note: <br/> These new files are not included in the download, so that you can personalise your configuration without fear that your configurations will be overridden if you update (download again) the WiTcontoller code.
+6. Open the folder
 
-7. Open the Arduino IDE and **THEN** find and open the ``WiTcontoller.ino`` file.
+    a. If using the Arduino IDE, Open the Arduino IDE and **THEN** find and open the ``WiTcontoller.ino`` file.  
+    Note:  
+    *If you open the file **from** the IDE*, rather then opening it from a File Manager, will automatically open *all the files in the WiTcontroller folder* in the IDE.
 
-      Note: <br/> *If you open the file **from** the IDE*, rather then opening it from a File Manager, will automatically open *all the files in the WiTcontroller folder* in the IDE.
+    Whereas, *if you open it from a File manger app* (by double clicking on it) only the file you selected will open.
 
-      Whereas, *if you open it from a File manger app* (by double clicking on it) only the file you selected will open.
+    or
 
-8. Edit your personal ``config_network.h`` file.
+    b. If using Visual Studio Code,  Open VSB and **THEN** find and open the ``WiTcontoller`` folder, not the WiTcontoller.ino.
+
+7. Edit your personal ``config_network.h`` file.
     * Edit it to include the network SSIDs you want to use.  (Not essential, but entering passwords via the encoder is tedious.)
 
-9. Edit your personal ``config_buttons.h`` file.
+8. Edit your personal ``config_buttons.h`` file.
     * Optionally, edit this to change the mapping of the keypad buttons to specific functions.
     * Optionally, edit this to configure the additional buttons (if you have included them) to specific functions.
     * Optionally, edit this to change if you want the function buttons to display when you press #, instead of the default of showing the Key Definitions
-    * Optionally, change the language/localisation. <br/> See the [Languages / localisation](#languages-and-localisation) section below.
+    * Optionally, change the language/localisation.  
+    See the [Languages / localisation](#languages-and-localisation) section below.
 
-10. Upload the sketch.  
-    * Select the board type as ``WEMOS LOLIN32 Lite`` in the *Arduino IDE*.
+9. Upload the sketch.  
+    * Select the board type as ``WEMOS LOLIN32 Lite`` in the *Arduino IDE*, `lolin32_lite` environemtn in VSC.
     * Connect the board via USB and select the appropriate port in the *Arduino IDE*.
     * Click ``Upload`` **-->**
 
