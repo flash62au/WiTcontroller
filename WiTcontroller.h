@@ -20,6 +20,7 @@ extern bool forceScrollThisPage;
 
 extern String oledText[];
 extern bool oledTextInvert[];
+extern String oledTextMenuOptions;
 
 extern int currentSpeed[];
 extern Direction currentDirection[];
@@ -147,6 +148,7 @@ void loop(void);
 void checkMenuScrollingRefreshCounters();
 void resetMenuScrollingRefreshCounters();
 void resetMenuScrollingRefreshCounter(bool counter);
+void resetMenuScrollingMenuOptionsRefreshCounter();
 
 void doKeyPress(char, bool);
 void doDirectCommand (char, bool);

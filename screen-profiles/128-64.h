@@ -2,12 +2,14 @@
    // oledText[] related defines
    
    #define SCREEN_MAX_LINES 6
+
+   // these should be multiples of 5
    #define SCREEN_MAX_LINES_IN_MENU 5
    // #define SCREEN_MAX_COUNT_IN_SINGLE_COLUMN_MENU 5
    #define SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU 10
    #define SCREEN_MAX_COUNT_IN_TRIPLE_COLUMN_MENU 15
-   // #define SCREEN_MENU_START_LINE 0
-   #define SCREEN_LINE_MENU_OPTIONS 5 // line command description is on
+   
+   #define SCREEN_LINE_MENU_OPTIONS 6 // line for the command description is on
    #define SCREEN_LINE_MENU_OPTIONS_SCROLL false
    #define SCREEN_MAX_COLUMNS 3
 
@@ -28,7 +30,7 @@
    #define SCREEN_LINE_QUESTION_ENTRY 3
 
    #define SCREEN_LINE_ENTRY_QUESTION 0
-   #define SCREEN_LINE_ENTRY 6
+   #define SCREEN_LINE_ENTRY 5
 
    // ------------------------------ //
    #define SCREEN_WIDTH 128

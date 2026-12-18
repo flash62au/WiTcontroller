@@ -12,6 +12,7 @@
 - Added the concept of screen profiles.  Only two available for the moment: `SCREEN_128_64` and `SCREEN_64_128`.  Defaults to `SCREEN_128_64`.  
   Use `#define SCREEN_SIZE SCREEN_64_128`  
   This is not completely ready, so it is available, but I will not do a release yet.
+- Rework of the way the menu options line is stored and written. Separated from the oledText array.
 
 ### V1.124 (2026-12-14)
 
@@ -429,7 +430,7 @@
 
 ## TODO
 
-- Isolate the oledText[] from the menu options text
+- sort out the scrolling in the two 'browsing' pages
 - Remove the need to press '#' on the drop loco screen, if drop by index is enabled (the default)
 - Show the battery state on the connect screens
 - Use the encoder to select menu items
