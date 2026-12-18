@@ -408,47 +408,27 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
 
 <summary>Click to expand</summary>
 
-* WiTcontroller version 1.83 includes a new way to add additional buttons. (see below) The old way will continue to work, but conversion to the new format is recommended.  
-This change allows up to a total of 11 additional buttons, but some of the extra pins may be in use for the 4x4 keypad, the battery test, etc.
-
-* WiTcontroller version 1.82 or later requires WiThrottleProtocol version 1.1.26 or later.
-
-* WiTcontroller version 1.73 or later is recommended to use WiThrottleProtocol version 1.1.25 or later to address a bug in heartbeat send, but only seen with JMRI WiThrottle .
-
-* WiTcontroller version 1.66 or later requires WiThrottleProtocol version 1.1.24 or later.
-
-* WiTcontroller version 1.65 or later requires WiThrottleProtocol version 1.1.23 or later.
-
-* WiTcontroller version 1.57 or later requires WiThrottleProtocol version 1.1.20 or later for the E_STOP and E_STOP_CURRENT_LOCO to work correctly.
-
-* WiTcontroller version 1.45 or later requires WiThrottleProtocol version 1.1.14 or later.
-
-* WiTcontroller version 1.41 or later requires WiThrottleProtocol version 1.1.12 or later.
-
-* WiTcontroller version 1.39 or later requires WiThrottleProtocol version 1.1.11 or later.
-
-* WiTcontroller version 1.38 or later requires WiThrottleProtocol version 1.1.10 or later.
-
-* WiTcontroller version 1.35 or later requires WiThrottleProtocol version 1.1.7 or later.
-
-* WiTcontroller version 1.33 or later requires WiThrottleProtocol version 1.1.6 or later.
-
-* WiTcontroller version 1.19 - 1.32 requires WiThrottleProtocol version 1.1.3 - 1.1.5 or later.
-
-* WiTcontroller version 1.06 or later requires WiThrottleProtocol version 1.1.2 or later.
-
-* WiTcontroller version 1.01 or later requires WiThrottleProtocol version 1.1.0 or later.
-
-* WiTcontroller version 0.10 or later requires WiThrottleProtocol version 1.0.3 or later.
-
-* The *WiFi.h* and *ESPmDNS.h* libraries were automatically installed for me when I installed the esp32 boards, however it is possible that you may need to install them manually, but this is seriously not recommended.
-
-* Later versions of the ESP board support are available and do appear to work, but if you have difficulties version 2.0.11 and 1.0.6 appear to be stable.
-
-* Later versions of the libraries generally should work, but if you have difficulties use the versions listed above.
-
-* To get the WiTcontroller sketch I recommend using either the git command line, or the far more friendly 'GitHub Desktop' app.  See instructions above.
-
+* WiTcontroller version 1.83 includes a new way to add additional buttons. (see below) The old way will continue to work, but conversion to the new format is recommended.<br/><br/>
+This change allows up to a total of 11 additional buttons, but some of the extra pins may be in use for the 4x4 keypad, the battery test, etc.<br/>
+* WiTcontroller version 1.82 or later requires WiThrottleProtocol version 1.1.26 or later.<br/>
+* WiTcontroller version 1.73 or later is recommended to use WiThrottleProtocol version 1.1.25 or later to address a bug in heartbeat send, but only seen with JMRI WiThrottle.<br/>
+* WiTcontroller version 1.66 or later requires WiThrottleProtocol version 1.1.24 or later.<br/>
+* WiTcontroller version 1.65 or later requires WiThrottleProtocol version 1.1.23 or later.<br/>
+* WiTcontroller version 1.57 or later requires WiThrottleProtocol version 1.1.20 or later for the E_STOP and E_STOP_CURRENT_LOCO to work correctly.<br/>
+* WiTcontroller version 1.45 or later requires WiThrottleProtocol version 1.1.14 or later.<br/>
+* WiTcontroller version 1.41 or later requires WiThrottleProtocol version 1.1.12 or later.<br/>
+* WiTcontroller version 1.39 or later requires WiThrottleProtocol version 1.1.11 or later.<br/>
+* WiTcontroller version 1.38 or later requires WiThrottleProtocol version 1.1.10 or later.<br/>
+* WiTcontroller version 1.35 or later requires WiThrottleProtocol version 1.1.7 or later.<br/>
+* WiTcontroller version 1.33 or later requires WiThrottleProtocol version 1.1.6 or later.<br/>
+* WiTcontroller version 1.19 - 1.32 requires WiThrottleProtocol version 1.1.3 - 1.1.5 or later.<br/>
+* WiTcontroller version 1.06 or later requires WiThrottleProtocol version 1.1.2 or later.<br/>
+* WiTcontroller version 1.01 or later requires WiThrottleProtocol version 1.1.0 or later.<br/>
+* WiTcontroller version 0.10 or later requires WiThrottleProtocol version 1.0.3 or later.<br/>
+* The *WiFi.h* and *ESPmDNS.h* libraries were automatically installed for me when I installed the esp32 boards, however it is possible that you may need to install them manually, but this is seriously not recommended.<br/>
+* Later versions of the ESP board support are available and do appear to work, but if you have difficulties version 2.0.11 and 1.0.6 appear to be stable.<br/>
+* Later versions of the libraries generally should work, but if you have difficulties use the versions listed above.<br/>
+* To get the WiTcontroller sketch I recommend using either the git command line, or the far more friendly 'GitHub Desktop' app.  See instructions above.<br/>
 * If you receive and error related to Python, and you are on MacOS 12 and above please edit the platform file, change from python to python3 as follows; preferences->user/path/arduino/packages/hardware/esp32/version/platform.txt and edit the line that looks as follows:tools.gen_esp32part.cmd=python3 "{runtime.platform.path}/tools/gen_esp32part.py"
 
 </details>
@@ -462,7 +442,7 @@ This change allows up to a total of 11 additional buttons, but some of the extra
 
 #### WiFi limitations
 
-The ESP32 *cannot use the 5gHz* frequencies.  It is limited to the 2.4gHz  frequencies.
+The ESP32 *cannot use the 5gHz* frequencies.  It is limited to the 2.4gHz frequencies.
 
 Using 2.4gHz Wifi channels beyond 10 (11-13) is problematic. I have added an experimental set of definitions in [config_network_example.h](config_network_example.h) that allow you to set the country code.  In theory this will allow the use of the additional channels, but requires the use the version 3.2.0 (or later) of the ESP32 board library.  This has had only minimal testing.
 
