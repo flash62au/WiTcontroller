@@ -345,7 +345,8 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
        * Extract the zip file to a local folder.  The default folder for the Arduino usually looks like `...<username>\Documents\Arduino\`. This is a good, but not essential, place to put it.
 
 3. Load the needed libraries to your PC.  
-    These *MUST BE* loaded from the *Library Manager* in the *Arduino IDE*.  
+    These *MUST BE* loaded from the *Library Manager* in the *Arduino IDE*,  
+    or from `PlatformIO` --> `Quick Access` -> `PIO Home` -> `Libraries` in VSC.
     * *U8g2lib.h* -  Search for "U8g2".   Install version 2.35.30 or later.  
     (later versions should work, but go back to this 2.35.30 if you have problems.)
     * *AiEsp32RotaryEncoder.h* - search for "Ai Esp32 Rotary Encoder".  Install Version 1.6
@@ -354,7 +355,8 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
     * *WiThrottleProtocol.h* - Search for "WiThrottleProtocol" (not "WiThrottle").  Install the latest version available.  
     (see *version notes* below for which versions of WiTcontroller require which versions of the library.)  
     Note:  
-    **DO NOT** download these libraries *directly*. Use the *Library Manager*. <br/> **DO NOT** put them in the WiTcontroller folder.
+    **DO NOT** download these libraries *directly*. Use the *Library Manager*.  
+    **DO NOT** put them in the WiTcontroller folder.
 
 4. These should have been automatically installed when you downloaded the esp32 boards.  
     *YOU SHOULD NOT NEED TO DO ANYTHING SPECIFIC TO GET THESE*
@@ -368,13 +370,14 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
     * Copy ``config_network_example.h`` to a new file ``config_network.h``
     * Copy ``config_buttons_example.h`` to a new file ``config_buttons.h``
 
-      Alternately, you can use the experimental [button configuration generator page](https://flash62au.github.io/WiTcontroller/config_buttons_generator.html) to create the ``config_buttons.h`` for you. And the experimental [network configuration generator page](https://flash62au.github.io/WiTcontroller/config_network_generator.html) to create the ``config_network.h`` for you.  
+      Alternately, you can use the experimental [button configuration generator page](https://flash62au.github.io/WiTcontroller/config_buttons_generator.html) to create the ``config_buttons.h`` for you.  
+      And the experimental [network configuration generator page](https://flash62au.github.io/WiTcontroller/config_network_generator.html) to create the ``config_network.h`` for you.  
       Note:  
       These new files are not included in the download, so that you can personalise your configuration without fear that your configurations will be overridden if you update (download again) the WiTcontoller code.
 
 6. Open the folder
 
-    a. If using the Arduino IDE, Open the Arduino IDE and **THEN** find and open the ``WiTcontoller.ino`` file.  
+    a. If using the Arduino IDE, Open the Arduino IDE and **THEN** find and open the ``WiTcontoller.ino`` **file**.  
     Note:  
     *If you open the file **from** the IDE*, rather then opening it from a File Manager, will automatically open *all the files in the WiTcontroller folder* in the IDE.
 
@@ -382,7 +385,7 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
 
     or
 
-    b. If using Visual Studio Code,  Open VSB and **THEN** find and open the ``WiTcontoller`` folder, not the WiTcontoller.ino.
+    b. If using Visual Studio Code,  Open VSC and **THEN** find and open the ``WiTcontoller`` **folder**, not the WiTcontoller.ino.
 
 7. Edit your personal ``config_network.h`` file.
     * Edit it to include the network SSIDs you want to use.  (Not essential, but entering passwords via the encoder is tedious.)
@@ -405,7 +408,8 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
 
 <summary>Click to expand</summary>
 
-* WiTcontroller version 1.83 includes a new way to add additional buttons. (see below) The old way will continue to work, but conversion to the new format is recommended. <br/> This change allows up to a total of 11 additional buttons, but some of the extra pins may be in use for the 4x4 keypad, the battery test, etc.
+* WiTcontroller version 1.83 includes a new way to add additional buttons. (see below) The old way will continue to work, but conversion to the new format is recommended.  
+This change allows up to a total of 11 additional buttons, but some of the extra pins may be in use for the 4x4 keypad, the battery test, etc.
 * WiTcontroller version 1.82 or later requires WiThrottleProtocol version 1.1.26 or later.
 * WiTcontroller version 1.73 or later is recommended to use WiThrottleProtocol version 1.1.25 or later to address a bug in heartbeat send, but only seen with JMRI WiThrottle .
 * WiTcontroller version 1.66 or later requires WiThrottleProtocol version 1.1.24 or later.
