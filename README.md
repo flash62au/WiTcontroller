@@ -326,7 +326,9 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
 
     1. Download and install the latest version of [Visual Studio Code from Microsoft](https://code.visualstudio.com/) on your PC
     2. Run VSCode and click on the 'extensions' icon on the left. Install "PlatformIO IDE for VSCode"  
-    ![PlatformIO](./images/vscode-pio.png)
+
+        <img src="images/vscode-pio.png" width="300" style="float:right;" />
+
     3. Once installed, select `PlatformIO` in the left menu
     4. Select `Quick Access` -> `PIO Home` -> `Libraries` and install the libraries listed below for the Arduino IDE.
     5. You should not need to install any boards, but if you do select `Quick Access` -> `PIO Home` -> `Boards` and install the boards listed below for the Arduino IDE.
