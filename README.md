@@ -286,15 +286,15 @@ My case was 3D Printed for me by peteGSX (See the [Thingiverse.](https://www.thi
 
 Some videos:
 
-* https://youtu.be/RKnhfBCP_SQ
-* https://www.youtube.com/shorts/1w7H2OvP8Jg
-* https://www.youtube.com/watch?v=Ga_80A6LwCI (Full assembly video by DriverD)
-* https://youtu.be/i4kLNncoFLA?si=bzF-ETGZtZM3IBoa (A variation by DriverD)
-* https://www.youtube.com/watch?v=cClRS21x_cc&t=4s  - A deconstructed view of a WiTcontroller in action
+* [https://youtu.be/RKnhfBCP_SQ](https://youtu.be/RKnhfBCP_SQ)
+* [https://www.youtube.com/shorts/1w7H2OvP8Jg](https://www.youtube.com/shorts/1w7H2OvP8Jg)
+* [https://www.youtube.com/watch?v=Ga_80A6LwCI](https://www.youtube.com/watch?v=Ga_80A6LwCI) (Full assembly video by DriverD)
+* [https://youtu.be/i4kLNncoFLA?si=bzF-ETGZtZM3IBoa](https://youtu.be/i4kLNncoFLA?si=bzF-ETGZtZM3IBoa) (A variation by DriverD)
+* [https://www.youtube.com/watch?v=cClRS21x_cc&t=4s](https://www.youtube.com/watch?v=cClRS21x_cc&t=4s)  - A deconstructed view of a WiTcontroller in action
 
 ---
 
-And for a very different take on what is possible by extending the design, have a look at: https://1fatgmc.com/RailRoad/DCC/HandCab-Index.html and at: https://1fatgmc.com/RailRoad/DCC/PhL%20Industries%20Cab%20Index.html
+And for a very different take on what is possible by extending the design, have a look at: [https://1fatgmc.com/RailRoad/DCC/HandCab-Index.html](HandCab) and at: [https://1fatgmc.com/RailRoad/DCC/PhL%20Industries%20Cab%20Index.html](PhL Industries Cab)
 
 <br/>
 <hr style="border: none; height: 4px; background-color: #007bff; border-radius: 2px;">
@@ -327,7 +327,7 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
     1. Download and install the latest version of [Visual Studio Code from Microsoft](https://code.visualstudio.com/) on your PC
     2. Run VSCode and click on the 'extensions' icon on the left. Install "PlatformIO IDE for VSCode"  
 
-        <img src="images/vscode-pio.png" width="300" style="float:right;" />
+        <img src="images/vscode-pio.png" width="300" />
 
     3. Once installed, select `PlatformIO` in the left menu
     4. Select `Quick Access` -> `PIO Home` -> `Libraries` and install the libraries listed below for the Arduino IDE.
@@ -369,9 +369,12 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
     * *ESPmDNS.h* - [https://github.com/espressif/arduino-esp32/blob/master/libraries/ESPmDNS](https://github.com/espressif/arduino-esp32/blob/master/libraries/ESPmDNS)
     * *Preferences.h*  
       Notes:  
-      **DO NOT** download these libraries *directly*. Use the *Boards Manager*. <br/> **DO NOT** put them in the WiTcontroller folder. <br/> These libraries do not appear in your list of libraries, but will be available to use regardless. (The files are actually buried away in a subfolder of the ESP32 Boards library.)
+      **DO NOT** download these libraries *directly*. Use the *Boards Manager*.  
+      **DO NOT** put them in the WiTcontroller folder.  
+      These libraries do not appear in your list of libraries, but will be available to use regardless. (The files are actually buried away in a subfolder of the ESP32 Boards library.)
 
-5. Copy and rename the two example config files. <br/> You will need to use a *File Manger* type of app on the PC to do this.
+5. Copy and rename the two example config files.  
+You will need to use a *File Manger* type of app on the PC to do this.
     * Copy ``config_network_example.h`` to a new file ``config_network.h``
     * Copy ``config_buttons_example.h`` to a new file ``config_buttons.h``
 
@@ -950,6 +953,10 @@ To use it, select an appropriate rotated u8g2 display constructor above and add/
 ``#define SCREEN_SIZE SCREEN_64_128``
 
 This is useful for the boards that combine an oLED, Rotary Encoder and two buttons.
+
+<br/>
+
+<br/>
 
 <hr style="height: 1px;">
 
