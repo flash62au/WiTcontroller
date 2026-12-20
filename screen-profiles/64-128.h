@@ -1,5 +1,6 @@
 
-   // oledText[] related defines
+   // oledText[] related defines for 64x128 screen
+   // This can only be single column so the multicolumn values are required, but are ignored
 
    #define SCREEN_MAX_LINES 12
 

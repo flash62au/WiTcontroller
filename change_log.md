@@ -9,10 +9,11 @@
 
 ### V1.125 (2026-12-17)
 
+- Rework of the way the menu options line is stored and written. Separated from the oledText array.
 - Added the concept of screen profiles.  Only two available for the moment: `SCREEN_128_64` and `SCREEN_64_128`.  Defaults to `SCREEN_128_64`.  
   Use `#define SCREEN_SIZE SCREEN_64_128`  
   This is not completely ready, so it is available, but I will not do a release yet.
-- Rework of the way the menu options line is stored and written. Separated from the oledText array.
+- Separated the oLED UI code into a new file to make it easier to support different screen types in the future.
 
 ### V1.124 (2026-12-14)
 

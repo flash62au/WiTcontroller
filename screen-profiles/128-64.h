@@ -1,5 +1,5 @@
 
-   // oledText[] related defines
+   // oledText[] related defines for 128x64 screen
    
    #define SCREEN_MAX_LINES 6
 

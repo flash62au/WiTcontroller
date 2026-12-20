@@ -61,11 +61,11 @@ const String appVersion = "v1.124";
     #define KEYPAD_COLUMN_PINS { 4, 0, 2}
 #endif
 
-char keys[ROW_NUM][COLUMN_NUM] = {KEYPAD_KEYS};
-byte pin_rows[ROW_NUM]      = KEYPAD_ROW_PINS; // GIOP19, GIOP18, GIOP5, GIOP17 connect to the row pins
-byte pin_column[COLUMN_NUM] = KEYPAD_COLUMN_PINS;   // GIOP16, GIOP4, GIOP0 connect to the column pins
+// char keys[ROW_NUM][COLUMN_NUM] = {KEYPAD_KEYS};
+// byte pin_rows[ROW_NUM]      = KEYPAD_ROW_PINS; // GIOP19, GIOP18, GIOP5, GIOP17 connect to the row pins
+// byte pin_column[COLUMN_NUM] = KEYPAD_COLUMN_PINS;   // GIOP16, GIOP4, GIOP0 connect to the column pins
 
-Keypad keypad = Keypad( makeKeymap(keys), pin_rows, pin_column, ROW_NUM, COLUMN_NUM );
+// Keypad keypad = Keypad( makeKeymap(keys), pin_rows, pin_column, ROW_NUM, COLUMN_NUM );
 
 #ifndef KEYPAD_DEBOUNCE_TIME
     #define KEYPAD_DEBOUNCE_TIME 10
@@ -665,7 +665,7 @@ const int glyph_speed_step = 0x00d6;
   const bool speedDisplayAs0to28 = false;
 #endif
 
-String witServerIpAndPortEntryMask = "###.###.###.###:#####";
+// String witServerIpAndPortEntryMask = "###.###.###.###:#####";
 
 #ifndef DEFAULT_IP_AND_PORT 
   #define DEFAULT_IP_AND_PORT ""
@@ -717,6 +717,10 @@ const char ssidPasswordBlankChar = 164;
    #define BASELINE_SPEED_Y 45
    #define BASELINE_DIRECTION_Y 36
 #endif
+
+// *******************************************************************************************************************
+
+#define OLED_TEXT_MAX_LINES 33
 
 // *******************************************************************************************************************
 
@@ -940,13 +944,13 @@ const char ssidPasswordBlankChar = 164;
     #include <Wire.h>                      // add to include path [Arduino install]\hardware\arduino\avr\libraries\Wire\src
 #endif
 
-// U8g2 Constructor List (Frame Buffer)
-// you can overide this in config_buttons.h     DO NOT CHANGE IT HERE
-#ifndef OLED_TYPE
-    U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);
-#else
-    OLED_TYPE
-#endif
+// // U8g2 Constructor List (Frame Buffer)
+// // you can overide this in config_buttons.h     DO NOT CHANGE IT HERE
+// #ifndef OLED_TYPE
+//     U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);
+// #else
+//     OLED_TYPE
+// #endif
 
 // *******************************************************************************************************************
 // Additional / optional commands
@@ -1432,3 +1436,18 @@ const char ssidPasswordBlankChar = 164;
 #else
    #include "screen-profiles/64-128.h"
 #endif
+
+#define TARGET_UI_OLED 0 // oled screen
+
+#ifndef TARGET_UI
+  #define TARGET_UI TARGET_UI_OLED
+  #define TARGET_UI_FILE "ui/oled_ui.h"
+#endif
+
+// ***************************************************
+// menu scrolling refresh variables
+
+#define SCROLLING_MENU_REFRESH_PERIOD 400 // milliseconds
+// multipliers - times the refresh period - negative number.
+#define SCROLLING_MENU_INITIAL_WAIT (-4L)
+#define SCROLLING_MENU_SECOND_WAIT (-2L)

@@ -20,7 +20,9 @@
 
 // use the Arduino IDE 'Library' Manager to get these libraries
 #include <Keypad.h>               // https://www.arduinolibraries.info/libraries/keypad                        GPL 3.0
-#include <U8g2lib.h>              // https://github.com/olikraus/u8g2  (Just get "U8g2" via the Arduino IDE Library Manager)   new-bsd
+#if TARGET_UI == TARGET_UI_OLED
+  #include <U8g2lib.h>              // https://github.com/olikraus/u8g2  (Just get "U8g2" via the Arduino IDE Library Manager)   new-bsd
+#endif
 #include <WiThrottleProtocol.h>   // https://github.com/flash62au/WiThrottleProtocol                           Creative Commons 4.0  Attribution-ShareAlike
 #include <AiEsp32RotaryEncoder.h> // https://github.com/igorantolic/ai-esp32-rotary-encoder                    GPL 2.0
 
@@ -35,18 +37,33 @@
 #include "static.h"
 #include "actions.h"
 #include "WiTcontroller.h"
+#include TARGET_UI_FILE
 
-#if WITCONTROLLER_DEBUG == 0
- #define debug_print(params...) Serial.print(params)
- #define debug_println(params...) do { Serial.print(params); Serial.print(" ("); Serial.print(millis()); Serial.println(")"); } while (0)
- #define debug_printf(params...) Serial.printf(params)
-#else
- #define debug_print(...)
- #define debug_println(...)
- #define debug_printf(...)
-#endif
 int debugLevel = DEBUG_LEVEL;
 
+// *********************************************************************************
+// u8g2
+
+#if TARGET_UI == TARGET_UI_OLED
+  // U8g2 Constructor List (Frame Buffer)
+  // you can override this in config_buttons.h     DO NOT CHANGE IT HERE
+  #ifndef OLED_TYPE
+      U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);
+  #else
+      OLED_TYPE
+  #endif
+#endif
+
+// *********************************************************************************
+// hardware 
+
+char keys[ROW_NUM][COLUMN_NUM] = {KEYPAD_KEYS};
+byte pin_rows[ROW_NUM]      = KEYPAD_ROW_PINS; // GIOP19, GIOP18, GIOP5, GIOP17 connect to the row pins
+byte pin_column[COLUMN_NUM] = KEYPAD_COLUMN_PINS;   // GIOP16, GIOP4, GIOP0 connect to the column pins
+
+Keypad keypad = Keypad( makeKeymap(keys), pin_rows, pin_column, ROW_NUM, COLUMN_NUM );
+
+String witServerIpAndPortEntryMask = "###.###.###.###:#####";
 
 // *********************************************************************************
 // non-volatile storage
@@ -72,12 +89,8 @@ bool forceScrollThisPage = false;
 
 String startupCommands[4] = {STARTUP_COMMAND_1, STARTUP_COMMAND_2, STARTUP_COMMAND_3, STARTUP_COMMAND_4};
 
-String oledText[33] = {"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-                       "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""};
-bool oledTextInvert[33] = {false, false, false, false, false, false, false, false, false, 
-                           false, false, false, false, false, false, false, false, false,
-                           false, false, false, false, false, false, false, false, false, 
-                           false, false, false, false, false, false};
+String oledText[OLED_TEXT_MAX_LINES];
+bool oledTextInvert[OLED_TEXT_MAX_LINES];
 String oledTextMenuOptions = "";
 
 int currentSpeed[6];   // set to maximum possible (6)
@@ -201,17 +214,12 @@ int lastOledIntParameter = 0;
 bool lastOledBoolParameter = false;
 TurnoutAction lastOledTurnoutParameter = TurnoutToggle;
 
-// menu scrolling refresh variables
-const long SCROLLING_MENU_REFRESH_PERIOD = 500; // milliseconds
-const long SCROLLING_MENU_INITIAL_WAIT = -4; // multiplier - times the refresh period - negative number.
-const long SCROLLING_MENU_SECOND_WAIT  = -2; // multiplier - times the refresh period - negative number.
+// // menu scrolling refresh variables
 long scrollingMenuLastRefreshTime = 0;
-int scrollingMenuRefreshCounter[33] = {SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT,
-                                       SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT, SCROLLING_MENU_INITIAL_WAIT};
-int scrollingMenuRefreshCounterMax[33] = {40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
-                                          40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40}; // these will change depending on the content
+int scrollingMenuRefreshCounter[OLED_TEXT_MAX_LINES];
+int scrollingMenuRefreshCounterMax[OLED_TEXT_MAX_LINES];
 int scrollingMenuOptionsRefreshCounter = 0;
-int scrollingMenuOptionsRefreshCounterMax = 40;
+int scrollingMenuOptionsRefreshCounterMax = 0;
 
 // turnout variables
 int turnoutListSize = 0;
@@ -409,7 +417,7 @@ void displayUpdateFromWit(int multiThrottleIndex) {
   debug_println("");
   if ( (keypadUseType == KEYPAD_USE_OPERATION) && (!menuIsShowing) 
   && (multiThrottleIndex==currentThrottleIndex) ) {
-    writeOledSpeed();
+    writeSpeed();
   }
 }
 
@@ -673,10 +681,10 @@ void browseSsids() { // show the found SSIDs
   debug_println("Browsing for ssids");
   clearOledArray(); 
   setAppnameForOled();
-  writeOledBattery();
+  writeBattery();
   dotCount = 0;
   resetMenuScrollingRefreshCounters();
-  writeOledBrowsingForSsids();
+  writeBrowsingForSsids();
 
   debug_print("Setting Scan Method");
   #ifdef USE_FAST_WIFI_SCAN_METHOD
@@ -704,7 +712,7 @@ void browseSsids() { // show the found SSIDs
     delay(250);
     nowTime = millis();
     dotCount++;
-    writeOledBrowsingForSsids();
+    writeBrowsingForSsids();
     checkMenuScrollingRefreshCounters();
   }
   debug_println("Scan Complete");
@@ -716,7 +724,7 @@ void browseSsids() { // show the found SSIDs
     // debug_println(" ");debug_print(numSsids);debug_print(" ");
     debug_println("Scan failed or no SSIDs found");
     ssidSelectionSource = SSID_CONNECTION_SOURCE_LIST;
-    writeOledNoFoundSsids();
+    writeNoFoundSsids();
     delay(2000);
   } else {
     // with SORT_WIFI_NETWORKS, go through the scan results with networks from config_network.h first,
@@ -794,7 +802,7 @@ void browseSsids() { // show the found SSIDs
 
     clearOledArray(); 
     // oledText[SCREEN_LINE_SSIDS_LISTED] = MSG_SSIDS_FOUND;
-    writeOledFoundSSids("");
+    writeFoundSSids("");
 
     keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
     ssidConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
@@ -898,7 +906,7 @@ void enterSsidPassword() {
   encoderUseType = ENCODER_USE_SSID_PASSWORD;
   if (ssidPasswordChanged) { // don't refresh the screen if nothing nothing has changed
     debug_println("enterSsidPassword()");
-    writeOledEnterPassword();
+    writeEnterPassword();
     ssidPasswordChanged = false;
   }
 }
@@ -910,8 +918,8 @@ void showListOfSsids() {  // show the list from the specified values in config_n
   setAppnameForOled(); 
 
   if (maxSsids == 0) {
-    writeOledBattery();
-    writeOledNoFoundSsids();
+    writeBattery();
+    writeNoFoundSsids();
     debug_println(MSG_NO_SSIDS_FOUND);
   
   } else {
@@ -934,7 +942,7 @@ void showListOfSsids() {  // show the list from the specified values in config_n
     if (maxSsids > 0) {
       setMenuTextForOled(menu_select_ssids);
     }
-    writeOledListedSsids();
+    writeListedSsids();
 
     if (maxSsids == 1) {
       selectedSsid = ssids[0];
@@ -968,7 +976,7 @@ void connectSsid() {
   debug_println("Connecting to ssid...");
   clearOledArray(); 
   setAppnameForOled();
-  writeOledBattery();
+  writeBattery();
 
   double startTime = millis();
   double nowTime = startTime;
@@ -981,8 +989,8 @@ void connectSsid() {
     clearOledArray(); 
     setAppnameForOled(); 
     for (int i = 0; i < 3; ++i) {  // Try three times
-      writeOledBattery();
-      writeOledConnectingToSsid();
+      writeBattery();
+      writeConnectingToSsid();
 
       nowTime = startTime;
       debug_print("hostname ");debug_println(WiFi.getHostname());
@@ -994,8 +1002,8 @@ void connectSsid() {
       while ( (WiFi.status() != WL_CONNECTED) 
             && ((nowTime-startTime) <= SSID_CONNECTION_TIMEOUT) ) { // wait for X seconds to see if the connection worked
         if (millis() > tempTimer + 250) {
-          writeOledBattery();
-          writeOledConnectingToSsid();
+          writeBattery();
+          writeConnectingToSsid();
           checkMenuScrollingRefreshCounters();
           dotCount++;
           tempTimer = millis();
@@ -1014,8 +1022,8 @@ void connectSsid() {
     debug_println("");
     if (WiFi.status() == WL_CONNECTED) {
       debug_print("Connected. IP address: "); debug_println(WiFi.localIP());
-      writeOledBattery();
-      writeOledConnectedToSsid();
+      writeBattery();
+      writeConnectedToSsid();
       // ssidConnected = true;
       ssidConnectionState = CONNECTION_STATE_CONNECTED;
       keypadUseType = KEYPAD_USE_SELECT_WITHROTTLE_SERVER;
@@ -1023,8 +1031,8 @@ void connectSsid() {
       // setup the bonjour listener
       if (!MDNS.begin("WiTcontroller")) {
         debug_println("Error setting up MDNS responder!");
-        writeOledBattery();
-        writeOledBonjourSetupFailed();
+        writeBattery();
+        writeBonjourSetupFailed();
         delay(2000);
         ssidConnectionState = CONNECTION_STATE_DISCONNECTED;
       } else {
@@ -1033,8 +1041,8 @@ void connectSsid() {
 
     } else {
       debug_println(MSG_CONNECTION_FAILED);
-      writeOledBattery();
-      writeOledConnectionToSsidFailed();
+      writeBattery();
+      writeConnectionToSsidFailed();
       delay(2000);
       
       WiFi.disconnect();      
@@ -1076,9 +1084,9 @@ void browseWitService() {
 
   debug_printf("Browsing for service _%s._%s.local. on %s ... ", service, proto, selectedSsid.c_str());
   clearOledArray();
-  writeOledBattery();
+  writeBattery();
   resetMenuScrollingRefreshCounters();
-  writeOledBrowsingForWitServices();
+  writeBrowsingForWitServices();
   
   startWaitForSelection = millis();
 
@@ -1086,16 +1094,16 @@ void browseWitService() {
   // if ( (selectedSsid.substring(0,6) == "DCCEX_") && (selectedSsid.length()==12) ) {
   if ( (selectedSsid.indexOf("DCCEX")>=0) || (selectedSsid.indexOf("DCC-EX")>=0) ) {
     debug_println(MSG_BYPASS_WIT_SERVER_SEARCH);
-    writeOledBattery();
-    writeOledBypassWitServiceBrowsing();
+    writeBattery();
+    writeBypassWitServiceBrowsing();
     delay(500);
   } else {
     dotCount = 0;
     while ( (noOfWitServices == 0) 
     && ((nowTime-startTime) <= MDNS_WAIT_TIME)) { // try for 10 seconds (or whatever MDNS_WAIT_TIME is set to) 
       noOfWitServices = MDNS.queryService(service, proto);
-      writeOledBattery();
-      writeOledBrowsingForWitServices();
+      writeBattery();
+      writeBrowsingForWitServices();
       checkMenuScrollingRefreshCounters();
       dotCount++;
       debug_print(".");
@@ -1134,8 +1142,8 @@ void browseWitService() {
   }
 
   if (foundWitServersCount == 0) {
-    writeOledBattery();
-    writeOledNoWitServicesFound();
+    writeBattery();
+    writeNoWitServicesFound();
     debug_println(oledText[SCREEN_LINE_STATUS]);
     delay(1000);
     buildWitEntry();
@@ -1159,7 +1167,7 @@ void browseWitService() {
     if (foundWitServersCount > 0) {
       setMenuTextForOled(menu_select_wit_service);
     }
-    writeOledWitServicesFound();
+    writeWitServicesFound();
 
     if ( (foundWitServersCount == 1) && (autoConnectToFirstWiThrottleServer) ) {
       debug_println("WiT Selection - only 1");
@@ -1197,14 +1205,14 @@ void connectWitServer() {
   debug_println("Connecting to the server...");
   clearOledArray(); 
   setAppnameForOled(); 
-  writeOledBattery();
-  writeOledConnectingToWitService();
+  writeBattery();
+  writeConnectingToWitService();
   
   startWaitForSelection = millis();
 
   if (!client.connect(selectedWitServerIP, selectedWitServerPort)) {
     debug_println(MSG_CONNECTION_FAILED);
-    writeOledConnectionToWitServiceFailed();
+    writeConnectionToWitServiceFailed();
     delay(5000);
     
     witConnectionState = CONNECTION_STATE_DISCONNECTED;
@@ -1234,8 +1242,8 @@ void connectWitServer() {
     } else {
       setMenuTextForOled(menu_menu_hash_is_functions);
     }
-    writeOledBattery();
-    writeOledConnectedToWitService();
+    writeBattery();
+    writeConnectedToWitService();
     // u8g2.sendBuffer();
 
     keypadUseType = KEYPAD_USE_OPERATION;
@@ -1251,7 +1259,7 @@ void enterWitServer() {
     clearOledArray(); 
     setAppnameForOled();
     setMenuTextForOled(menu_select_wit_entry);
-    writeOledEnterWitServer();
+    writeEnterWitServer();
     witServerIpAndPortChanged = false;
   }
 }
@@ -1264,7 +1272,7 @@ void disconnectWitServer() {
   wiThrottleProtocol.disconnect();
   debug_println("Disconnected from wiThrottle server\n");
   clearOledArray();
-  writeOledDisconnectWitServer();
+  writeDisconnectWitServer();
   witConnectionState = CONNECTION_STATE_DISCONNECTED;
   witServerIpAndPortChanged = true;
 }
@@ -1404,7 +1412,7 @@ void readPreferences() {
     currentThrottleIndex = 0;
     currentThrottleIndexChar = '0';
     resetFunctionStates(currentThrottleIndex);
-    writeOledSpeed();
+    writeSpeed();
   } else {
     debug_println("readPreferences(): Non-volatile storage not initialised");
   }
@@ -1569,7 +1577,7 @@ void rotary_onButtonClick() {
         doDirectAction(encoderButtonAction);
       // }
       debug_println("encoder button pressed");
-      writeOledSpeed();
+      writeSpeed();
     }  else {
       deepSleepStart();
     }
@@ -1577,7 +1585,7 @@ void rotary_onButtonClick() {
     if (ssidPasswordCurrentChar!=ssidPasswordBlankChar) {
       ssidPasswordEntered = ssidPasswordEntered + ssidPasswordCurrentChar;
       ssidPasswordCurrentChar = ssidPasswordBlankChar;
-      writeOledEnterPassword();
+      writeEnterPassword();
     }
    }
 }
@@ -1642,7 +1650,7 @@ void rotary_loop() {
           }
         }
         ssidPasswordChanged = true;
-        writeOledEnterPassword();
+        writeEnterPassword();
     }
     lastEncoderValue = encoderValue;
   }
@@ -1772,7 +1780,7 @@ void batteryTest_loop() {
     if (batteryTestValue!=lastBatteryTestValue) { 
       lastBatteryTestValue = BL.getBatteryChargeLevel();
       if ( (keypadUseType == KEYPAD_USE_OPERATION) && (!menuIsShowing)) {
-        writeOledSpeed();
+        writeSpeed();
       }
     }
     if (lastBatteryTestValue<USE_BATTERY_SLEEP_AT_PERCENT) { // shutdown if <x% battery
@@ -1996,7 +2004,7 @@ bool guestModeButtonsCheck() {
         }
 
         if (lastOledScreen == last_oled_screen_speed) {
-          writeOledSpeed();
+          writeSpeed();
         }
       }
       result = true; // don't process the button presses as normal
@@ -2055,8 +2063,9 @@ void setup() {
   batteryTest_loop();  // do the battery check once to start
 
   clearOledArray();
-  writeOledBattery();
-  writeOledAppStart();
+  resetMenuScrollingRefreshCounters();
+  writeBattery();
+  writeAppStart();
 
   debug_println("Encoder Start"); 
   rotaryEncoder.begin();  //initialize rotary encoder
@@ -2157,7 +2166,7 @@ void checkMenuScrollingRefreshCounters() {
   || (forceScrollThisPage) ) { // only refresh specific menu types and pages
     if ( (millis() - scrollingMenuLastRefreshTime) > SCROLLING_MENU_REFRESH_PERIOD) {
       scrollingMenuLastRefreshTime = millis();
-      for(int i=0; i<33; i++) {
+      for(int i=0; i<OLED_TEXT_MAX_LINES; i++) {
         scrollingMenuRefreshCounter[i]++;
         if (scrollingMenuRefreshCounter[i] >= scrollingMenuRefreshCounterMax[i]) {
           resetMenuScrollingRefreshCounter(i);
@@ -2209,13 +2218,13 @@ void doKeyPress(char key, bool pressed) {
             menuCommand = "";
             if (menuCommandStarted) { // then cancel the menu
               resetMenu();
-              writeOledSpeed();
+              writeSpeed();
             } else {
               if (guestModeActive) return;  // will react here if GUEST_MODE_ALLOW_DIRECT_KEYBOARD_COMMANDS is true
 
               menuCommandStarted = true;
               debug_println("doKeyPress(): Command started");
-              writeOledMenu("", true);
+              writeMenu("", true);
             }
             break;
 
@@ -2226,13 +2235,13 @@ void doKeyPress(char key, bool pressed) {
             } else {
               if (!hashShowsFunctionsInsteadOfKeyDefs) {
                 if (!oledDirectCommandsAreBeingDisplayed) {
-                  writeOledDirectCommands();
+                  writeDirectCommands();
                 } else {
                   oledDirectCommandsAreBeingDisplayed = false;
-                  writeOledSpeed();
+                  writeSpeed();
                 }
               } else {
-                writeOledFunctionList(""); 
+                writeFunctionList(""); 
               }
             }
             break;
@@ -2274,16 +2283,16 @@ void doKeyPress(char key, bool pressed) {
                 && (menuCommand.length() == 0)) {  // menu type needs only one char
                   debug_println("doKeyPress(): MENU_ITEM_TYPE_SUB_MENU : "); 
                   menuCommand += key;
-                  writeOledMenu(menuCommand, false);
+                  writeMenu(menuCommand, false);
                 // } else if ( (menuCharsRequired[index0] == MENU_ITEM_TYPE_SELECT_FROM_LIST) 
                 //           && (menuCommand.length() == 0)) {  // menu type needs only one char
                 //   debug_println("doKeyPress(): MENU_ITEM_TYPE_SELECT_FROM_LIST : "); 
                 //   menuCommand += key;
-                //   writeOledMenu(menuCommand, false);
+                //   writeMenu(menuCommand, false);
                 } else {  //menu type allows/requires more than one char
                   debug_println("doKeyPress(): MENU_ITEM_TYPE_ONE_OR_MORE_CHARS");
                   menuCommand += key;
-                  writeOledMenu(menuCommand, true);
+                  writeMenu(menuCommand, true);
                 }
               }
             } else {
@@ -2395,7 +2404,7 @@ void doKeyPress(char key, bool pressed) {
               } else {
                 page = 0;
               }
-              writeOledFoundSSids(""); 
+              writeFoundSSids(""); 
             }
             break;
           case '*': // show in code list of SSIDs
@@ -2424,12 +2433,12 @@ void doKeyPress(char key, bool pressed) {
               } else {
                 page = 0;
               }
-              writeOledRoster(""); 
+              writeRoster(""); 
             }
             break;
           case '*':  // cancel
             resetMenu();
-            writeOledSpeed();
+            writeSpeed();
             break;
           default:  // do nothing 
             break;
@@ -2453,12 +2462,12 @@ void doKeyPress(char key, bool pressed) {
                 page = 0;
               }
               resetMenuScrollingRefreshCounters();
-              writeOledTurnoutList("", (keypadUseType == KEYPAD_USE_SELECT_TURNOUTS_THROW) ? TurnoutThrow : TurnoutClose); 
+              writeTurnoutList("", (keypadUseType == KEYPAD_USE_SELECT_TURNOUTS_THROW) ? TurnoutThrow : TurnoutClose); 
             }
             break;
           case '*':  // cancel
             resetMenu();
-            writeOledSpeed();
+            writeSpeed();
             break;
           default:  // do nothing 
             break;
@@ -2481,12 +2490,12 @@ void doKeyPress(char key, bool pressed) {
                 page = 0;
               }
               resetMenuScrollingRefreshCounters();
-              writeOledRouteList(""); 
+              writeRouteList(""); 
             }
             break;
           case '*':  // cancel
             resetMenu();
-            writeOledSpeed();
+            writeSpeed();
             break;
           default:  // do nothing 
             break;
@@ -2508,16 +2517,16 @@ void doKeyPress(char key, bool pressed) {
               functionPage = 0;
             }
             resetMenuScrollingRefreshCounters();
-            writeOledFunctionList(""); 
+            writeFunctionList(""); 
             // } else {
             //   functionPage = 0;
             //   keypadUseType = KEYPAD_USE_OPERATION;
-            //   writeOledDirectCommands();
+            //   writeDirectCommands();
             // }
             break;
           case '*':  // cancel
             resetMenu();
-            writeOledSpeed();
+            writeSpeed();
             break;
           default:  // do nothing 
             break;
@@ -2538,7 +2547,7 @@ void doKeyPress(char key, bool pressed) {
             break;
           case '*':  // cancel
             resetMenu();
-            writeOledSpeed();
+            writeSpeed();
             break;
           default:  // do nothing 
             break;
@@ -2865,7 +2874,7 @@ void doMenu() {
           menuCommandStartedTemp = true;
         } else {
           // debug_println("doMenu(): else");
-          writeOledSpeed();
+          writeSpeed();
         }
         break;
       }
@@ -2905,10 +2914,10 @@ void doMenuCommand(char menuItem) {
             if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)==0)
               resetFunctionStates(currentThrottleIndex);
           }
-          writeOledSpeed();
+          writeSpeed();
         } else {
           page = 0;
-          writeOledRoster("");
+          writeRoster("");
         }
         break;
       }
@@ -2924,7 +2933,7 @@ void doMenuCommand(char menuItem) {
         } else { //not loco specified so release all
           releaseAllLocos(currentThrottleIndex);
         }
-        writeOledSpeed();
+        writeSpeed();
         break;
       }
     case MENU_ITEM_TOGGLE_DIRECTION: { // change direction
@@ -2942,10 +2951,10 @@ void doMenuCommand(char menuItem) {
             debug_print("throw point: "); debug_println(turnout);
             wiThrottleProtocol.setTurnout(turnout, TurnoutThrow);
           // }
-          writeOledSpeed();
+          writeSpeed();
         } else {
           page = 0;
-          writeOledTurnoutList("", TurnoutThrow);
+          writeTurnoutList("", TurnoutThrow);
         }
         break;
       }
@@ -2956,10 +2965,10 @@ void doMenuCommand(char menuItem) {
             debug_print("close point: "); debug_println(turnout);
             wiThrottleProtocol.setTurnout(turnout, TurnoutClose);
           // }
-          writeOledSpeed();
+          writeSpeed();
         } else {
           page = 0;
-          writeOledTurnoutList("",TurnoutClose);
+          writeTurnoutList("",TurnoutClose);
         }
         break;
       }
@@ -2970,10 +2979,10 @@ void doMenuCommand(char menuItem) {
             debug_print("route: "); debug_println(route);
             wiThrottleProtocol.setRoute(route);
           // }
-          writeOledSpeed();
+          writeSpeed();
         } else {
           page = 0;
-          writeOledRouteList("");
+          writeRouteList("");
         }
         break;
       }
@@ -2983,11 +2992,11 @@ void doMenuCommand(char menuItem) {
       }
     case MENU_ITEM_FUNCTION_KEY_TOGGLE: { // toggle showing Def Keys vs Function labels
         hashShowsFunctionsInsteadOfKeyDefs = !hashShowsFunctionsInsteadOfKeyDefs;
-        writeOledSpeed();
+        writeSpeed();
         break;
       } 
     case MENU_ITEM_EDIT_CONSIST: { // edit consist - loco facings
-        // writeOledEditConsist();
+        // writeEditConsist();
         // break;
         char key = menuCommand.charAt(startAt);
         if (menuCommand.length()>startAt) {
@@ -2997,25 +3006,25 @@ void doMenuCommand(char menuItem) {
           } else {
             debug_print("Edit Consist: no loco that can be changed at position "); debug_print(key); debug_println(". Ignored");
           }
-          writeOledSpeed();
+          writeSpeed();
         } else {
-          writeOledEditConsist();
+          writeEditConsist();
         }
         break;
       } 
     case MENU_ITEM_HEARTBEAT_TOGGLE: { // disable/enable the heartbeat Check
         toggleHeartbeatCheck();
-        writeOledSpeed();
+        writeSpeed();
         break;
       }
     case MENU_ITEM_DROP_BEFORE_ACQUIRE_TOGGLE: { // disable/enable drop before Acquire
         toggleDropBeforeAquire();
-        writeOledSpeed();
+        writeSpeed();
         break;
       }
     case MENU_ITEM_SAVE_CURRENT_LOCOS: {
         writePreferences();
-        writeOledSpeed();
+        writeSpeed();
         break;
       }
     case MENU_ITEM_INCREASE_MAX_THROTTLES: { //increase number of Throttles
@@ -3047,10 +3056,10 @@ void doMenuCommand(char menuItem) {
           if (function != "") { // a function is specified
             doFunction(currentThrottleIndex, functionNumber, true, true);  // always act like latching i.e. pressed
           }
-          writeOledSpeed();
+          writeSpeed();
         } else {
           functionPage = 0;
-          writeOledFunctionList("");
+          writeFunctionList("");
         }
         break;
       }
@@ -3150,14 +3159,14 @@ void speedEstop() {
     speedSet(i,0);
     currentSpeed[i] = 0;
   }
-  writeOledSpeed();
+  writeSpeed();
 }
 
 void speedEstopCurrentLoco() {
   debug_println("Speed EStop Curent Loco"); 
   wiThrottleProtocol.emergencyStop(currentThrottleIndexChar);
   speedSet(currentThrottleIndex,0);
-  writeOledSpeed();
+  writeSpeed();
 }
 
 void speedDown(int multiThrottleIndex, int amt) {
@@ -3195,7 +3204,7 @@ void speedSet(int multiThrottleIndex, int amt) {
 
     if ( (keypadUseType == KEYPAD_USE_OPERATION) && (!menuIsShowing) 
     && (multiThrottleIndex==currentThrottleIndex) ) {
-      writeOledSpeed();
+      writeSpeed();
     }
   }
 }
@@ -3299,7 +3308,7 @@ void releaseAllLocos(int multiThrottleIndex) {
     for(int index=wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar)-1;index>=0;index--) {
       loco = wiThrottleProtocol.getLocomotiveAtPosition(multiThrottleIndexChar, index);
       wiThrottleProtocol.releaseLocomotive(multiThrottleIndexChar, loco);
-      writeOledSpeed();  // note the released locos may not be visible
+      writeSpeed();  // note the released locos may not be visible
     } 
     resetFunctionLabels(multiThrottleIndex);
   }
@@ -3347,7 +3356,7 @@ void toggleAdditionalMultiplier() {
   for (int i=0; i<maxThrottles; i++) {
     currentSpeedStep[i] = speedStep * speedStepCurrentMultiplier;
   }
-  writeOledSpeed();
+  writeSpeed();
 }
 
 void toggleHeartbeatCheck() {
@@ -3372,7 +3381,7 @@ void toggleDropBeforeAquire() {
 void toggleDirection(int multiThrottleIndex) {
   if (wiThrottleProtocol.getNumberOfLocomotives(getMultiThrottleChar(multiThrottleIndex)) > 0) {
     changeDirection(multiThrottleIndex, (currentDirection[multiThrottleIndex] == Forward) ? Reverse : Forward );
-    writeOledSpeed();
+    writeSpeed();
   }
 }
 
@@ -3417,7 +3426,7 @@ void changeDirection(int multiThrottleIndex, Direction direction) {
     speedSet(multiThrottleIndex, 0);
   }
 
-  writeOledSpeed();
+  writeSpeed();
   // debug_println("changeDirection(): end "); 
 }
 
@@ -3430,7 +3439,7 @@ void doDirectFunction(int multiThrottleIndex, int functionNumber, bool pressed, 
   if (wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar) > 0) {
     debug_print("direct fn: "); debug_print(functionNumber); debug_println( pressed ? " Pressed" : " Released");
     doFunctionWhichLocosInConsist(multiThrottleIndex, functionNumber, pressed, force);
-    writeOledSpeed(); 
+    writeSpeed(); 
   }
   // debug_print("doDirectFunction(): end"); 
 }
@@ -3460,7 +3469,7 @@ void doFunction(int multiThrottleIndex, int functionNumber, bool pressed, bool f
       doFunctionWhichLocosInConsist(multiThrottleIndex, functionNumber, pressed, false);
       debug_print("fn: "); debug_print(functionNumber); debug_println(" NOT FORCED");
     }
-    writeOledSpeed(); 
+    writeSpeed(); 
   }
   // debug_println("doFunction(): ");
 }
@@ -3488,7 +3497,7 @@ void powerOnOff(TrackPower powerState) {
   debug_println("powerOnOff()");
   wiThrottleProtocol.setTrackPower(powerState);
   trackPower = powerState;
-  writeOledSpeed();
+  writeSpeed();
 }
 
 void powerToggle() {
@@ -3513,7 +3522,7 @@ void nextThrottle() {
   currentThrottleIndexChar = getMultiThrottleChar(currentThrottleIndex);
 
   if (currentThrottleIndex!=wasThrottle) {
-    writeOledSpeed();
+    writeSpeed();
   }
 }
 
@@ -3524,7 +3533,7 @@ void throttle(int throttleIndex) {
   currentThrottleIndexChar = getMultiThrottleChar(currentThrottleIndex);
 
   if (currentThrottleIndex!=wasThrottle) {
-    writeOledSpeed();
+    writeSpeed();
   }
 }
 
@@ -3546,7 +3555,7 @@ void changeNumberOfThrottles(bool increase) {
       }
     }
   }
-  writeOledSpeed();
+  writeSpeed();
 }
 
 void batteryShowToggle() {
@@ -3563,7 +3572,7 @@ void batteryShowToggle() {
       showBatteryTest = ICON_ONLY;
       break;
   }
-  writeOledSpeed();
+  writeSpeed();
 }
 
 void stopThenToggleDirection() {
@@ -3580,7 +3589,7 @@ void stopThenToggleDirection() {
 
 void reconnect() {
   clearOledArray();
-  writeOledReconnect();
+  writeReconnect();
   delay(5000);
   disconnectWitServer();
 }
@@ -3665,7 +3674,7 @@ void selectRoster(int selection) {
     // only reset the functions if this is the first loco
     if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)==0)
       resetFunctionStates(currentThrottleIndex);
-    writeOledSpeed();
+    writeSpeed();
     keypadUseType = KEYPAD_USE_OPERATION;
   }
 }
@@ -3677,7 +3686,7 @@ void selectTurnoutList(int selection, TurnoutAction action) {
     String turnout = turnoutListSysName[selection];
     debug_print("Turnout Selected: "); debug_println(turnout);
     wiThrottleProtocol.setTurnout(turnout,action);
-    writeOledSpeed();
+    writeSpeed();
     keypadUseType = KEYPAD_USE_OPERATION;
   }
 }
@@ -3689,7 +3698,7 @@ void selectRouteList(int selection) {
     String route = routeListSysName[selection];
     debug_print("Route Selected: "); debug_println(route);
     wiThrottleProtocol.setRoute(route);
-    writeOledSpeed();
+    writeSpeed();
     keypadUseType = KEYPAD_USE_OPERATION;
   }
 }
@@ -3702,7 +3711,7 @@ void selectFunctionList(int selection) {
     debug_print("Function Selected: "); debug_println(function);
     doFunction(currentThrottleIndex, selection, true,false);
     functionHasBeenSelected = true;    
-    writeOledSpeed();
+    writeSpeed();
     // keypadUseType = KEYPAD_USE_OPERATION;   // don't reset it now.  Do so on the release.
   }
 }
@@ -3713,7 +3722,7 @@ void selectEditConsistList(int selection) {
   if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 1 ) {
     String loco = wiThrottleProtocol.getLocomotiveAtPosition(currentThrottleIndexChar, selection);
     toggleLocoFacing(currentThrottleIndex, loco);
-    writeOledSpeed();
+    writeSpeed();
     keypadUseType = KEYPAD_USE_OPERATION;
     menuCommandStarted = false;
   }
@@ -3767,933 +3776,303 @@ void refreshOled() {
 
   switch (lastOledScreen) {
     case last_oled_screen_ssids_found_list:
-      writeOledFoundSSids(lastOledStringParameter);
+      writeFoundSSids(lastOledStringParameter);
       break;
     case last_oled_screen_ssids_listed:
-      writeOledListedSsids();
+      writeListedSsids();
       break;
     case last_oled_screen_ssids_browsing:
-      writeOledBrowsingForSsids();
+      writeBrowsingForSsids();
       break;
     case last_oled_screen_ssids_not_found:
-      writeOledNoFoundSsids();
+      writeNoFoundSsids();
       break;
     case last_oled_screen_ssids_connecting:
-      writeOledConnectingToSsid();
+      writeConnectingToSsid();
       break;
 
     case last_oled_screen_wit_servers:
-      writeOledWitServicesFound();
+      writeWitServicesFound();
       break;
 
     case last_oled_screen_speed:
-      writeOledSpeed();
+      writeSpeed();
       break;
 
     case last_oled_screen_turnout_list:
-      writeOledTurnoutList(lastOledStringParameter, lastOledTurnoutParameter);
+      writeTurnoutList(lastOledStringParameter, lastOledTurnoutParameter);
       break;
     case last_oled_screen_route_list:
-      writeOledRouteList(lastOledStringParameter);
+      writeRouteList(lastOledStringParameter);
       break;
     case last_oled_screen_function_list:
-      writeOledFunctionList(lastOledStringParameter);
+      writeFunctionList(lastOledStringParameter);
       break;
 
     case last_oled_screen_menu:
-      writeOledMenu(lastOledStringParameter, true);
+      writeMenu(lastOledStringParameter, true);
       break;
     case last_oled_screen_extra_submenu:
-      writeOledMenu(lastOledStringParameter, false);
+      writeMenu(lastOledStringParameter, false);
       break;
     case last_oled_screen_all_locos:
-      writeOledAllLocos(lastOledBoolParameter);
+      writeAllLocos(lastOledBoolParameter);
       break;
     case last_oled_screen_edit_consist:
-      writeOledEditConsist();
+      writeEditConsist();
       break;
     case last_oled_screen_direct_commands:
-      writeOledDirectCommands();
+      writeDirectCommands();
       break;
     case last_oled_screen_roster:
-      writeOledRoster(lastOledStringParameter);
+      writeRoster(lastOledStringParameter);
       break;
   }
 }
 
 // -------------------------------------- //
 
-void writeOledBrowsingForSsids() {
-  lastOledScreen = last_oled_screen_ssids_browsing;
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SSIDS;
-  oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
-  // noColumns, isPassword, sendBuffer, drawTopLine, scrollItems, ScrollTopLine) {
-  writeOledArray(1, false, true, true, true, true, true);
+void writeBrowsingForSsids() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledBrowsingForSsids();
+  #endif
 }
 
-void writeOledNoFoundSsids() {
-  lastOledScreen = last_oled_screen_ssids_not_found;
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_NO_SSIDS_FOUND;
-  // noColumns, isPassword, sendBuffer, drawTopLine, scrollItems, ScrollTopLine) {
-  writeOledArray(1, false, true, true, true, true, true);
+void writeNoFoundSsids() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledNoFoundSsids();
+  #endif
 }
 
-void writeOledFoundSSids(String soFar) {
-  lastOledScreen = last_oled_screen_ssids_found_list;
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-  keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
-  if (soFar == "") { // nothing entered yet
-    clearOledArray();
-    for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && ((page*SCREEN_MAX_LINES_IN_MENU)+i)<foundSsidsCount; i++) {  // only networks found in this scan
-      if (foundSsids[(page * SCREEN_MAX_LINES_IN_MENU) + i].length()>0) {
-        oledText[i] = String(i) + ": " 
-        + foundSsids[(page * SCREEN_MAX_LINES_IN_MENU)+i] 
-        + "   (" + foundSsidRssis[(page * SCREEN_MAX_LINES_IN_MENU) + i] + ")" ;
-      }
-    }
-    oledTextMenuOptions = "(" + String(page+1) +  ") " + menu_text[menu_select_ssids_from_found];
-  }
-
-  setMenuTextForOled(menu_select_ssids_from_found);
-  writeOledArray(1, false, true, false, true, true);
+void writeFoundSSids(String soFar) {
+  #if TARGET_UI == TARGET_UI_OLED
+      writeOledFoundSSids(soFar);
+  #endif
 }
 
-void writeOledListedSsids() {
-  lastOledScreen = last_oled_screen_ssids_listed;
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-  writeOledArray(1, false, true, false, true, true);
+void writeListedSsids() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledListedSsids();
+  #endif
 }
 
-void writeOledConnectingToSsid() {
-  lastOledScreen = last_oled_screen_ssids_connecting;
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS] = selectedSsid; 
-  oledText[SCREEN_LINE_SUB_STATUS] =  String(MSG_TRYING_TO_CONNECT) + " (" + String(dotCount) + ")";
-  oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
-  writeOledArray(1, false, true, true, true, true, true);
+void writeConnectingToSsid() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledConnectingToSsid();
+  #endif
 }
 
-void writeOledConnectedToSsid() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS] = MSG_CONNECTED; 
-  oledText[SCREEN_LINE_SUB_STATUS] = MSG_ADDRESS_LABEL + String(WiFi.localIP());
-  // writeOledArray(false, false, true, true);
-  writeOledArray(1, false, true, true, true, true, true);
+void writeConnectedToSsid() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledConnectedToSsid();
+  #endif
 }
 
-void writeOledBonjourSetupFailed() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_BOUNJOUR_SETUP_FAILED;
-  writeOledArray(1, false, true, true, true, true, true);
+void writeBonjourSetupFailed() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledBonjourSetupFailed();
+  #endif
 }
 
-void writeOledConnectionToSsidFailed() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_CONNECTION_FAILED;
-  writeOledArray(1, false, true, true, true, true, true);
+void writeConnectionToSsidFailed() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledConnectionToSsidFailed();
+  #endif
 }
 
 // -------------------------------------- //
 
-void writeOledBrowsingForWitServices() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  setAppnameForOled();
-  oledText[SCREEN_LINE_STATUS] = selectedSsid;   
-  oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SERVICE;
-  oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
-  writeOledArray(1, false, true, true, true, true, true);
+void writeBrowsingForWitServices() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledBrowsingForWitServices();
+  #endif
 }
 
-void writeOledBypassWitServiceBrowsing() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS] = MSG_BYPASS_WIT_SERVER_SEARCH;
-  writeOledArray(1, false, false, true, true, true, true);
+void writeBypassWitServiceBrowsing() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledBypassWitServiceBrowsing();
+  #endif
 }
 
-void writeOledNoWitServicesFound() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_NO_SERVICES_FOUND;
-  writeOledArray(1, false, true, false, true, true, true);
+void writeNoWitServicesFound() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledNoWitServicesFound();
+  #endif
 }
 
-void writeOledWitServicesFound() {
-  lastOledScreen = last_oled_screen_wit_servers;
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-  writeOledArray(1, false, true, false, true, true);
+void writeWitServicesFound() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledWitServicesFound();
+  #endif
 }
 
-void writeOledConnectingToWitService() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS] = "        " + selectedWitServerIP.toString() + " : " + String(selectedWitServerPort); 
-  oledText[SCREEN_LINE_SUB_STATUS] = "        " + selectedWitServerName; 
-  oledText[SCREEN_LINE_PROGRESS_DOTS] = MSG_CONNECTING;
-  writeOledArray(1, false, true, true, true, true, true);
+void writeConnectingToWitService() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledConnectingToWitService();
+  #endif
 }
 
-void writeOledConnectionToWitServiceFailed() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS_FAIL] = MSG_CONNECTION_FAILED; 
-  writeOledArray(1, false, true, true, true, true, true);
+void writeConnectionToWitServiceFailed() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledConnectionToWitServiceFailed();
+  #endif
 }
 
-void writeOledConnectedToWitService() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  oledText[SCREEN_LINE_STATUS] = "        " + selectedWitServerName; 
-  oledText[SCREEN_LINE_SUB_STATUS] = MSG_CONNECTED; 
-  oledText[SCREEN_LINE_PROGRESS_DOTS] = "";
-  writeOledArray(1, false, true, true, true, true, true);
+void writeConnectedToWitService() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledConnectedToWitService();
+  #endif
 }
 
-void writeOledEnterWitServer() {
-  oledText[SCREEN_LINE_QUESTION] = MSG_NO_SERVICES_FOUND_ENTRY_REQUIRED;
-  oledText[SCREEN_LINE_QUESTION_ENTRY] = witServerIpAndPortConstructed;
-  writeOledArray(false, false, true, true);
+void writeEnterWitServer() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledEnterWitServer();
+  #endif
 }
-void writeOledDisconnectWitServer() {
-  oledText[SCREEN_LINE_STATUS] = MSG_DISCONNECTED;
-  writeOledArray(false, false, true, true);
+void writeDisconnectWitServer() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledDisconnectWitServer();
+  #endif
 }
 
 // -------------------------------------- //
 
-void writeOledAppStart() {
-  setAppnameForOled();
-  oledText[SCREEN_LINE_STATUS] = MSG_START;
-  writeOledArray(false, false, true, true);
+void writeAppStart() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledAppStart();
+  #endif
 }
 
-void writeOledReconnect() {
-  setAppnameForOled();
-  oledText[SCREEN_LINE_STATUS] = MSG_DISCONNECTED;
-  writeOledArray(false, false);
+void writeReconnect() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledReconnect();
+  #endif
 }
 
 // -------------------------------------- //
 
-void writeOledRoster(String soFar) {
-  lastOledScreen = last_oled_screen_roster;
-  lastOledStringParameter = soFar;
-
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-  keypadUseType = KEYPAD_USE_SELECT_ROSTER;
-  if (soFar == "") { // nothing entered yet
-    clearOledArray();
-    for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && ((page*SCREEN_MAX_LINES_IN_MENU)+i<rosterSize); i++) {
-      int index = rosterSortedIndex[(page*SCREEN_MAX_LINES_IN_MENU)+i];
-      if (rosterAddress[index] != 0) {
-        oledText[i] = String(i) + ": " + rosterName[index] + " (" + rosterAddress[index] + ")" ;
-      }
-    }
-    oledTextMenuOptions = "(" + String(page+1) +  ") " + menu_text[menu_roster];
-    writeOledArray(1, false, true, false, true, true);
-  }
+void writeRoster(String soFar) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledRoster(soFar);
+  #endif
 }
 
-void writeOledTurnoutList(String soFar, TurnoutAction action) {
-  lastOledScreen = last_oled_screen_turnout_list;
-  lastOledStringParameter = soFar;
-  lastOledTurnoutParameter = action;
-
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-
-  if (action == TurnoutThrow) {
-    keypadUseType = KEYPAD_USE_SELECT_TURNOUTS_THROW;
-  } else {
-    keypadUseType = KEYPAD_USE_SELECT_TURNOUTS_CLOSE;
-  }
-  if (soFar == "") { // nothing entered yet
-    clearOledArray();
-    // int j = 0;
-    
-    if ( (!SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS) 
-    && (SCREEN_MAX_COLUMNS > 1) ) { // show 10 
-      for (int i=0; i<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU && i<turnoutListSize; i++) {
-        if (turnoutListUserName[(page*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU)+i].length()>0) {
-          oledText[i] = String(turnoutListIndex[i]) + ": " + turnoutListUserName[(page*10)+i];
-        }
-      }
-      oledTextMenuOptions = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
-      writeOledArray(2, false, true, false, true, true);
-
-    } else { // show 5
-      for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && i<turnoutListSize; i++) {
-        if (turnoutListUserName[(page*SCREEN_MAX_LINES_IN_MENU)+i].length()>0) {
-          oledText[i] = String(turnoutListIndex[i]) + ": " + turnoutListUserName[(page*5)+i];
-        }
-      }
-      oledTextMenuOptions = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
-      writeOledArray(1, false, true, false, true, true);
-    }
-  }
+void writeTurnoutList(String soFar, TurnoutAction action) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledTurnoutList(soFar, action);
+  #endif
 }
 
-void writeOledRouteList(String soFar) {
-  lastOledScreen = last_oled_screen_route_list;
-  lastOledStringParameter = soFar;
-
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-  keypadUseType = KEYPAD_USE_SELECT_ROUTES;
-  if (soFar == "") { // nothing entered yet
-    clearOledArray();
-
-    if ( (!SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS)
-    && (SCREEN_MAX_COLUMNS > 1) ) { // show two columns 
-      for (int i=0; i<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU && i<routeListSize; i++) {
-        if (routeListUserName[(page*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU)+i].length()>0) {
-          oledText[i] = String(routeListIndex[i]) + ": " + routeListUserName[(page*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU)+i];
-        }
-      }
-      oledTextMenuOptions =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
-      writeOledArray(2, false, true, false, true, true);
-
-    } else { // show only one column
-      for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && i<routeListSize; i++) {
-        if (routeListUserName[(page*SCREEN_MAX_LINES_IN_MENU)+i].length()>0) {
-          oledText[i] = String(routeListIndex[i]) + ": " + routeListUserName[(page*SCREEN_MAX_LINES_IN_MENU)+i];
-        }
-      }
-      oledTextMenuOptions =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
-      writeOledArray(1, false, true, false, true, true);
-    }
-  }
+void writeRouteList(String soFar) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledRouteList(soFar);
+  #endif
 }
 
-void writeOledFunctionList(String soFar) {
-  lastOledScreen = last_oled_screen_function_list;
-  lastOledStringParameter = soFar;
-
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-  keypadUseType = KEYPAD_USE_SELECT_FUNCTION;
-  functionHasBeenSelected = false;
-  
-  if (soFar == "") { // nothing entered yet
-    clearOledArray();
-    if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0 ) {
-      int j = 0; int k = 0;
-
-      if ( (!SHOW_LONGER_FUNCTION_LABELS) 
-      && (SCREEN_MAX_COLUMNS > 1) ) { // show two columns of functions
-        for (int i=0; i<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU; i++) {
-          k = (functionPage*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU) + i;
-          if (k < MAX_FUNCTIONS) {
-            oledText[i] = String(i) + ": " 
-            + ( ((k<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU ) || (HIDE_FUNCTION_NUMBERS_WITH_LABELS))
-              ? functionLabels[currentThrottleIndex][k] 
-              : String(k) + "-" + functionLabels[currentThrottleIndex][k]) ;
-            
-            if (functionStates[currentThrottleIndex][k]) {
-              oledTextInvert[j] = true;
-            }
-          }
-        }
-        oledTextMenuOptions = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
-        writeOledArray(2, false, true, false, true, true);
-
-      } else { // show one column of functions
-        for (int i=0; i<SCREEN_MAX_LINES_IN_MENU; i++) {
-          k = (functionPage*SCREEN_MAX_LINES_IN_MENU) + i;
-          if (k < MAX_FUNCTIONS) {
-            oledText[i] = String(i) + ": " 
-            + ( ((k<SCREEN_MAX_LINES_IN_MENU ) || (HIDE_FUNCTION_NUMBERS_WITH_LABELS)) 
-              ? "" 
-              : String(k) + "-" ) 
-            + functionLabels[currentThrottleIndex][k] ;
-              
-            if (functionStates[currentThrottleIndex][k]) {
-              oledTextInvert[i] = true;
-            }
-          }
-        }
-        oledTextMenuOptions = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
-        writeOledArray(1, false, true, false, true, true, true);
-      }
-
-    } else {
-      debug_println("No Loco Selected (a)");
-      oledText[SCREEN_LINE_TITLE] = MSG_NO_FUNCTIONS;
-      oledText[SCREEN_LINE_STATUS] = MSG_THROTTLE_NUMBER + String(currentThrottleIndex+1);
-      oledText[SCREEN_LINE_SUB_STATUS] = MSG_NO_LOCO_SELECTED;
-      setMenuTextForOled(menu_cancel);
-      writeOledArray(1, false, true, true, true, true, true);
-    }
-  }
+void writeFunctionList(String soFar) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledFunctionList(soFar);
+  #endif
 }
 
-void writeOledEnterPassword() {
-  keypadUseType = KEYPAD_USE_ENTER_SSID_PASSWORD;
-  encoderUseType = ENCODER_USE_SSID_PASSWORD;
-  clearOledArray(); 
-  String tempSsidPasswordEntered;
-  tempSsidPasswordEntered = ssidPasswordEntered+ssidPasswordCurrentChar;
-  if (tempSsidPasswordEntered.length()>12) {
-    tempSsidPasswordEntered = "\253"+tempSsidPasswordEntered.substring(tempSsidPasswordEntered.length()-12);
-  } else {
-    tempSsidPasswordEntered = " "+tempSsidPasswordEntered;
-  }
-  oledText[SCREEN_LINE_QUESTION] = MSG_ENTER_PASSWORD;
-  oledText[SCREEN_LINE_QUESTION_ENTRY] = tempSsidPasswordEntered;
-  setMenuTextForOled(menu_enter_ssid_password);
-  writeOledArray(false, true);
+void writeEnterPassword() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledEnterPassword();
+  #endif
 }
 
-void writeOledMenu(String soFar, bool primeMenu) {
-  debug_print("writeOledMenu() : "); debug_print(primeMenu); debug_print(" : "); debug_println(soFar);
-  lastOledStringParameter = soFar;
-
-  int offset = 0;
-  lastOledScreen = last_oled_screen_menu;
-  if (!primeMenu) {  //Extra Menu
-    offset = 10; // offset for the index into the list of menus labels. >10 is the sub menu.
-    lastOledScreen = last_oled_screen_extra_submenu;
-  }
-
-  menuIsShowing = true;
-  bool drawTopLine = false;
-  if ( (soFar == "")
-  || ((!primeMenu) && (soFar.length()==1))) { // nothing entered yet
-    clearOledArray();
-    int j = 0;
-    for (int i=1+offset; i<10+offset; i++) {
-      j = i-offset;
-      oledText[j-1] = String(i-offset) + ": " + menuText[i][0];
-    }
-    #if SCREEN_MAX_COLUMNS != 1
-      oledText[SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU-1] = "0: " + menuText[0+offset][0];
-    #else
-      oledText[SCREEN_MAX_LINES_IN_MENU-1] = "0: " + menuText[0+offset][0];
-    #endif
-    setMenuTextForOled(menu_cancel);
-    writeOledArray(false, false);
-
-  } else {  // text entry
-    int cmd = menuCommand.substring(0, 1).toInt();
-
-    clearOledArray();
-
-    oledText[SCREEN_LINE_ENTRY_QUESTION] = ">> " + menuText[cmd][0] +":"; 
-    oledText[SCREEN_LINE_ENTRY] =  menuCommand.substring(1, menuCommand.length());
-    oledTextMenuOptions = menuText[cmd+offset][1];
-
-    switch (soFar.charAt(0)) {
-      case MENU_ITEM_DROP_LOCO: {
-            if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0) {
-              writeOledAllLocos(false);
-              drawTopLine = true;
-            }
-          } // fall through
-      case MENU_ITEM_FUNCTION:
-      case MENU_ITEM_TOGGLE_DIRECTION: {
-          if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) <= 0 ) {
-            debug_println("No Loco Selected (b)");
-            oledText[SCREEN_LINE_SUB_STATUS] = MSG_THROTTLE_NUMBER + String(currentThrottleIndex+1);
-            oledText[SCREEN_LINE_STATUS_FAIL] = MSG_NO_LOCO_SELECTED;
-            drawTopLine = true;
-            setMenuTextForOled(menu_cancel);
-          } 
-          break;
-        }
-    }
-
-    writeOledArray(false, false, true, drawTopLine);
-  }
+void writeMenu(String soFar, bool primeMenu) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledMenu(soFar, primeMenu);
+  #endif
 }
 
-void writeOledAllLocos(bool hideLeadLoco) {
-  lastOledScreen = last_oled_screen_all_locos;
-  lastOledBoolParameter = hideLeadLoco;
-
-  int startAt = (hideLeadLoco) ? 1 :0;  // for the loco heading menu, we don't want to show the loco 0 (lead) as an option.
-  debug_println("writeOledAllLocos(): ");
-  String loco;
-  int j = 0; int i = 0;
-  if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0) {
-    for (int index=0; ((index < wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar)) && (i < SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU-2)); index++) {  //can only show first 8
-      loco = wiThrottleProtocol.getLocomotiveAtPosition(currentThrottleIndexChar, index);
-      if (i>=startAt) {
-        oledText[i] = String(i) + ": " + loco;
-        if (wiThrottleProtocol.getDirection(currentThrottleIndexChar, loco) == Reverse) {
-          oledTextInvert[j+1] = true;
-        }
-      }
-      i++;      
-    } 
-  }
+void writeAllLocos(bool hideLeadLoco) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledAllLocos(hideLeadLoco);
+  #endif
 }
 
-void writeOledEditConsist() {
-  lastOledScreen = last_oled_screen_edit_consist;
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  clearOledArray();
-  debug_println("writeOledEditConsist(): ");
-  keypadUseType = KEYPAD_USE_EDIT_CONSIST;
-  writeOledAllLocos(true);
-  oledText[SCREEN_LINE_ENTRY_QUESTION] = MENU_ITEM_TEXT_TITLE_EDIT_CONSIST;
-  oledTextMenuOptions = MENU_ITEM_TEXT_MENU_EDIT_CONSIST;
-  writeOledArray(false, false);
+void writeEditConsist() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledEditConsist();
+  #endif
 }
 
 void writeHeartbeatCheck() {
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  clearOledArray();
-  oledText[SCREEN_LINE_TITLE] = MENU_ITEM_TEXT_TITLE_HEARTBEAT;
-  if (heartbeatCheckEnabled) {
-    oledText[SCREEN_LINE_STATUS] = MSG_HEARTBEAT_CHECK_ENABLED; 
-  } else {
-    oledText[SCREEN_LINE_STATUS] = MSG_HEARTBEAT_CHECK_DISABLED; 
-  }
-  oledTextMenuOptions = MENU_ITEM_TEXT_MENU_HEARTBEAT;
-  writeOledArray(false, false);
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledHeartbeatCheck();
+  #endif
 }
 
 // -------------------------------------- //
 
-void writeOledSpeed() {
-  lastOledScreen = last_oled_screen_speed;
-
-  // debug_println("writeOledSpeed() ");
-  
-  menuIsShowing = false;
-  menuIsScrollingPossible = false;
-  String sLocos = "";
-  String sSpeed = "";
-  String sDirection = "";
-  String sSpaceBetweenLocos = " ";
-
-  bool foundNextThrottle = false;
-  String sNextThrottleNo = "";
-  String sNextThrottleSpeedAndDirection = "";
-
-  bool drawTopLine = false; // the standard top line
-  bool forceScroll = false;
-
-  clearOledArray();
-  
-  // bool drawTopLine = false;
-
-  if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0 ) {
-  
-    // generate the loco list for the top of the speed screen
-    for (int i=0; i < wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar); i++) {
-      sLocos = sLocos + sSpaceBetweenLocos + getDisplayLocoString(currentThrottleIndex, i);
-      sSpaceBetweenLocos = CONSIST_SPACE_BETWEEN_LOCOS;
-    }
-    sSpeed = String(getDisplaySpeed(currentThrottleIndex));
-    sDirection = (currentDirection[currentThrottleIndex]==Forward) ? DIRECTION_FORWARD_TEXT : DIRECTION_REVERSE_TEXT;
-
-    //find the next Throttle that has any locos selected - if there is one
-    if (maxThrottles > 1) {
-      int nextThrottleIndex = currentThrottleIndex + 1;
-
-      for (int i = nextThrottleIndex; i<maxThrottles; i++) {
-        if (wiThrottleProtocol.getNumberOfLocomotives(getMultiThrottleChar(i)) > 0 ) {
-          foundNextThrottle = true;
-          nextThrottleIndex = i;
-          break;
-        }
-      }
-      if ( (!foundNextThrottle) && (currentThrottleIndex>0) ) {
-        for (int i = 0; i<currentThrottleIndex; i++) {
-          if (wiThrottleProtocol.getNumberOfLocomotives(getMultiThrottleChar(i)) > 0 ) {
-            foundNextThrottle = true;
-            nextThrottleIndex = i;
-            break;
-          }
-        }
-      }
-      if (foundNextThrottle) {
-        sNextThrottleNo =  String(nextThrottleIndex+1);
-        int speed = getDisplaySpeed(nextThrottleIndex);
-        sNextThrottleSpeedAndDirection = String(speed);
-        if (currentDirection[nextThrottleIndex]==Forward) {
-          sNextThrottleSpeedAndDirection = sNextThrottleSpeedAndDirection + DIRECTION_FORWARD_TEXT_SHORT;
-        } else {
-          sNextThrottleSpeedAndDirection = DIRECTION_REVERSE_TEXT_SHORT + sNextThrottleSpeedAndDirection;
-        }
-        sNextThrottleSpeedAndDirection = "     " + sNextThrottleSpeedAndDirection ;
-        sNextThrottleSpeedAndDirection = sNextThrottleSpeedAndDirection.substring(sNextThrottleSpeedAndDirection.length()-5);
-      }
-    }
-  } else {
-    debug_println("No Loco Selected (c)");
-    setAppnameForOled();
-    oledText[SCREEN_LINE_SUB_STATUS] = MSG_THROTTLE_NUMBER + String(currentThrottleIndex+1);
-    oledText[SCREEN_LINE_SUB_SUB_STATUS] = MSG_NO_LOCO_SELECTED;
-    drawTopLine = true;
-    forceScroll = true;
-  }
-
-  if (!hashShowsFunctionsInsteadOfKeyDefs) {
-      setMenuTextForOled(menu_menu);
-    } else {
-    setMenuTextForOled(menu_menu_hash_is_functions);
-  }
-
-  writeOledArray(1, false, false, drawTopLine, true, true, forceScroll);
-
-  u8g2.setDrawColor(1);
-  int baseline = SCREEN_Y_LOCOS + 1;
-  if (sLocos.length()>0) {
-    if (!USE_LARGER_FONT_FOR_LOCOS) {
-      u8g2.setFont(FONT_DEFAULT);
-    } else {  // special case for USE_LARGER_FONT_FOR_LOCOS
-      u8g2.setFont(FONT_LARGE_LOCOS);
-    }
-    u8g2.drawStr(SCREEN_X_LOCOS,SCREEN_Y_LOCOS, sLocos.c_str());
-  }
-
-  if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0 ) {
-    writeOledFunctions();
-
-    // special case for USE_LARGER_FONT_FOR_LOCOS  Draw a lower line after writing the functions
-    // if ( (USE_LARGER_FONT_FOR_LOCOS) && (sLocos.length()>0) ) {
-    u8g2.setDrawColor(1);
-    // u8g2.drawHLine(0,14,127);
-    u8g2.drawHLine(0,baseline,SCREEN_WIDTH);
-    // }
-
-     // throttle number
-    u8g2.setDrawColor(0);
-    // u8g2.drawBox(0,0,12,16);
-    u8g2.drawBox(SCREEN_X_THROTTLE_NO-2,SCREEN_Y_THROTTLE_NO-16,12,16);
-    u8g2.setDrawColor(1);
-    u8g2.setFont(FONT_THROTTLE_NUMBER); // medium
-    // u8g2.drawStr(2,15, String(currentThrottleIndex+1).c_str());
-    u8g2.drawStr(SCREEN_X_THROTTLE_NO,SCREEN_Y_THROTTLE_NO, String(currentThrottleIndex+1).c_str());
-  }
-
-  writeOledBattery();
-  writeOledSpeedStepMultiplier();
-
-  writeOledGuestMode();
-
-  // track power
-  u8g2.setDrawColor(1);
-  if (trackPower == PowerOn) {
-    u8g2.drawRBox(SCREEN_X_POWER-1,SCREEN_Y_POWER-8,9,9,2);
-    u8g2.setDrawColor(0);
-  }
-  u8g2.setFont(FONT_GLYPHS);
-  u8g2.drawGlyph(SCREEN_X_POWER, SCREEN_Y_POWER, glyph_track_power);
-  u8g2.setDrawColor(1);
-
-  // heartbeat
-  if (!heartbeatCheckEnabled) {
-    u8g2.setFont(FONT_GLYPHS);
-    u8g2.drawGlyph(SCREEN_X_HEARTBEAT, SCREEN_Y_HEARTBEAT, glyph_heartbeat_off);
-    u8g2.setDrawColor(2);
-    u8g2.drawLine(SCREEN_X_HEARTBEAT, SCREEN_Y_HEARTBEAT-1, SCREEN_X_HEARTBEAT+7, SCREEN_Y_HEARTBEAT-7);
-    u8g2.setDrawColor(1);
-  }
-
-  // direction
-  u8g2.setFont(FONT_DIRECTION); // medium
-  u8g2.drawUTF8(SCREEN_X_DIRECTION, SCREEN_Y_DIRECTION, sDirection.c_str());
-
-  // speed
-  const char *cSpeed = sSpeed.c_str();
-  u8g2.setFont(FONT_SPEED); // big
-  int width = u8g2.getStrWidth(cSpeed);
-  u8g2.drawStr(SCREEN_X_SPEED - width, SCREEN_Y_SPEED, cSpeed);
-
-  // speed and direction of next throttle
-  if ( (maxThrottles > 1) && (foundNextThrottle) ) {
-    u8g2.setFont(FONT_NEXT_THROTTLE);
-    u8g2.drawStr(SCREEN_X_NEXT_THROTTLE, SCREEN_Y_NEXT_THROTTLE, sNextThrottleNo.c_str() );
-    u8g2.drawStr(SCREEN_X_NEXT_THROTTLE_SPEED_AND_DIRECTION, SCREEN_Y_NEXT_THROTTLE_SPEED_AND_DIRECTION, sNextThrottleSpeedAndDirection.c_str() );
-  }
-
-  u8g2.sendBuffer();
-}
-
-void writeOledSpeedStepMultiplier() {
-  if (speedStep != currentSpeedStep[currentThrottleIndex]) {
-    u8g2.setDrawColor(1);
-    u8g2.setFont(FONT_GLYPHS);
-    u8g2.drawGlyph(SCREEN_X_SPEED_STEP_MULTIPLIER, SCREEN_Y_SPEED_STEP_MULTIPLIER, glyph_speed_step);
-    u8g2.setFont(FONT_DEFAULT);
-    u8g2.drawStr(SCREEN_X_SPEED_STEP_MULTIPLIER + 8, SCREEN_Y_SPEED_STEP_MULTIPLIER - 1, String(speedStepCurrentMultiplier).c_str());
-  }
-}
-
-void writeOledGuestMode() {
-  if (guestModeActive) {
-    u8g2.setDrawColor(1);
-    u8g2.setFont(FONT_GLYPHS);
-    u8g2.drawGlyph(SCREEN_X_GUEST_MODE, SCREEN_Y_GUEST_MODE, glyph_guest_mode);  
-  }
-}
-
-void writeOledBattery() {
-  // debug_print("writeOledBattery(): time: "); debug_println(lastBatteryCheckTime);
-  if ( (useBatteryTest) && (showBatteryTest!=NONE) && (lastBatteryCheckTime>0)) {
-    if (BATTERY_SHOW_RANDOM_TEST_VALUE) {  // for testing only
-      lastBatteryTestValue = random(0,100);
-    }
-    u8g2.setFont(FONT_GLYPHS);
-    u8g2.setDrawColor(1);
-    int x = SCREEN_X_BATTERY; int y = SCREEN_Y_BATTERY;
-
-    if (showBatteryTest==ICON_AND_PERCENT) x = x - 18;
-
-    u8g2.drawStr(x, y, String("Z").c_str());
-    if (lastBatteryTestValue>10) u8g2.drawLine(x+1, y-6, x+1, y-3);
-    if (lastBatteryTestValue>25) u8g2.drawLine(x+2, y-6, x+2, y-3);
-    if (lastBatteryTestValue>50) u8g2.drawLine(x+3, y-6, x+3, y-3);
-    if (lastBatteryTestValue>75) u8g2.drawLine(x+4, y-6, x+4, y-3);
-    if (lastBatteryTestValue>90) u8g2.drawLine(x+5, y-6, x+5, y-3);
-    
-    if (showBatteryTest==ICON_AND_PERCENT) {
-      x = x + 9; y = y - 1;
-      u8g2.setFont(FONT_FUNCTION_INDICATORS);
-      if(lastBatteryTestValue<5) {
-        u8g2.drawStr(x,y, String("LOW").c_str());
-      } else {
-        u8g2.drawStr(x,y, String(String(lastBatteryTestValue)+"%").c_str());
-      }
-    }
-  }
-}
-
-void writeOledFunctions() {
-  lastOledScreen = last_oled_screen_speed;
-
-  // debug_println("writeOledFunctions():");
-   for (int i=0; i < MAX_FUNCTIONS; i++) {
-     if (functionStates[currentThrottleIndex][i]) {
-      int x = i*4+SCREEN_X_FUNCTIONS;
-      int y = SCREEN_Y_FUNCTIONS;
-      if ( (SCREEN_FUNCTION_ROWS == 2) && (i > MAX_FUNCTIONS/2-1) ) {
-        x = (i-MAX_FUNCTIONS/2)*4+SCREEN_X_FUNCTIONS;
-        y = SCREEN_Y_FUNCTIONS + 8;
-      }
-      u8g2.drawRBox(x, y+1, 5, 7, 2);
-      u8g2.setDrawColor(0);
-      u8g2.setFont(FONT_FUNCTION_INDICATORS);   
-      u8g2.drawUTF8( x+1, y+7, String( (i<10) ? i : ((i<20) ? i-10 : ((i<30) ? i-20 : i-30))).c_str());
-      u8g2.setDrawColor(1);
-     }
-   }
-}
-
-void writeOledArray(bool isThreeColumns, bool isPassword) {
-  writeOledArray(isThreeColumns, isPassword, true, false);
-}
-
-void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer) {
-  writeOledArray(isThreeColumns, isPassword, sendBuffer, false);
-}
-
-void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
-  writeOledArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, drawTopLine);
-}
-
-void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
-  writeOledArray(numberOfColumns, isPassword, sendBuffer, drawTopLine, false, false);
-}
-
-void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine) {
-  writeOledArray(numberOfColumns, isPassword, sendBuffer, drawTopLine, scrollItems, ScrollTopLine, false);
-}
-
-void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll) {
-  // debug_println("Start writeOledArray()");
-  u8g2.clearBuffer();					// clear the internal memory
-
-  forceScrollThisPage = forceScroll;
-
-  u8g2.setFont(FONT_DEFAULT); // small
-  
-  int _numberOfColumns = numberOfColumns;
-  if (numberOfColumns > SCREEN_MAX_COLUMNS) _numberOfColumns = SCREEN_MAX_COLUMNS;
-
-  // numberOfColumns assume 2 by default
-  int x = SCREEN_X_OLED_ARRAY;
-  int y = SCREEN_Y_OLED_ARRAY;
-  int xInc = SCREEN_Y_OLED_ARRAY_2_COLUMN_INCREMENT; 
-  int max = SCREEN_OLED_ARRAY_2_COLUMN_MAX_ROWS;
-  int trimAt = SCREEN_OLED_ARRAY_2_COLUMN_TRIM_AT;
-  int trimFrom = 0;
-  if (_numberOfColumns == 3) {
-    xInc = SCREEN_Y_OLED_ARRAY_3_COLUMN_INCREMENT;
-    max = SCREEN_OLED_ARRAY_3_COLUMN_MAX_ROWS;
-    trimAt = SCREEN_OLED_ARRAY_3_COLUMN_TRIM_AT;
-  } else if (_numberOfColumns == 1) {
-    xInc = SCREEN_Y_OLED_ARRAY_1_COLUMN_INCREMENT;
-    max = SCREEN_OLED_ARRAY_1_COLUMN_MAX_ROWS;
-    trimAt = SCREEN_OLED_ARRAY_1_COLUMN_TRIM_AT;
-  }
-
-  // write all the page content lines
-  for (int i=0; i < max; i++) {
-    // const char *cLine1 = oledText[i].c_str();
-
-    #if SCREEN_OLED_ARRAY_ALWAYS_TRIM
-      oledText[i].trim();
-      if (oledText[i].indexOf("  ") != -1)
-        oledText[i] = collapseSpaces(oledText[i]);
-    #endif
-
-    if (oledText[i].length() > 0) {
-      scrollingMenuRefreshCounterMax[i] = oledText[i].length();
-    }
-
-    String line = "";
-    trimFrom = 0;
-    int trimTo = 0;
-    if ( (scrollItems) || (forceScroll) ) {
-
-      if ( ((ScrollTopLine) && (i==0)) 
-      || ((scrollItems) && (i!=0)) 
-      || (forceScroll) ) {
-
-        if (oledText[i].length() > trimAt) {
-          trimFrom = scrollingMenuRefreshCounter[i]<0 ? 0 : scrollingMenuRefreshCounter[i];
-        }
-
-        if (!forceScroll) {
-          trimTo = trimFrom + 3 + trimAt;
-          line = oledText[i].substring(0,3) +
-                 oledText[i].substring(trimFrom+3,trimTo);
-        } else {
-          trimTo = trimFrom + trimAt;
-          line = oledText[i].substring(trimFrom,trimTo);
-        }
-      } else {
-        line = oledText[i];
-      }
-      if(line.length() < trimAt) {
-        scrollingMenuRefreshCounter[i] = SCROLLING_MENU_SECOND_WAIT;
-        // debug_println("writeOledArray(): counter2: " + String(scrollingMenuRefreshCounter[i]));
-      }
-    } else {
-      line = oledText[i];
-    }
-
-    const char *cLine1 = line.c_str();
-
-    if ((isPassword) && (i==SCREEN_LINE_QUESTION_ENTRY)) u8g2.setFont(FONT_PASSWORD); 
-
-    if (oledTextInvert[i]) {
-      u8g2.drawBox(x,y-8,xInc-2,10);
-      u8g2.setDrawColor(0);
-    }
-    u8g2.drawUTF8(x,y, cLine1);
-    u8g2.setDrawColor(1);
-
-    if ((isPassword) && (i==SCREEN_LINE_QUESTION_ENTRY)) u8g2.setFont(FONT_DEFAULT);
-
-    y = y + 10;
-    if ( ((_numberOfColumns == 2) && (i == SCREEN_MAX_LINES_IN_MENU-1)) 
-    || ((_numberOfColumns == 3) && (i == ((SCREEN_MAX_LINES_IN_MENU-1)*2)+1)) ) {
-      x = x + xInc;
-      y = 10;
-    }
-  }
-
-  // write the menu options line
-  #if SCREEN_OLED_ARRAY_ALWAYS_TRIM
-    oledTextMenuOptions.trim();
-    if (oledTextMenuOptions.indexOf("  ") != -1)
-      oledTextMenuOptions = collapseSpaces(oledTextMenuOptions);
+void writeSpeed() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledSpeed();
   #endif
-  scrollingMenuOptionsRefreshCounterMax = oledTextMenuOptions.length();
+}
 
-  #if SCREEN_LINE_MENU_OPTIONS_SCROLL
-    if (oledTextMenuOptions.length() > trimAt) {
-      trimFrom = scrollingMenuOptionsRefreshCounter<0 ? 0 : scrollingMenuOptionsRefreshCounter;
-    }
-    int trimTo = trimFrom + trimAt;
-    String line = oledTextMenuOptions.substring(trimFrom,trimTo);
-    if(line.length() < trimAt) {
-      scrollingMenuOptionsRefreshCounter = SCROLLING_MENU_SECOND_WAIT;
-    }
-  #else
-    String line = oledTextMenuOptions;
+void writeSpeedStepMultiplier() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledSpeedStepMultiplier();
   #endif
-  const char *cLine1 = line.c_str();
-  u8g2.setDrawColor(1);
-  y = 10 * SCREEN_LINE_MENU_OPTIONS;
-  u8g2.drawUTF8(0,y, cLine1);
+}
 
-  // standard top line if required
-  if (drawTopLine) {
-     debug_println("No Loco Selected (d)");
-    u8g2.drawHLine(SCREEN_X_TOP_LINE,SCREEN_Y_TOP_LINE,SCREEN_WIDTH-1);
+void writeGuestMode() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledGuestMode();
+  #endif
+}
+
+void writeBattery() {
+  #if TARGET_UI == TARGET_UI_OLED
     writeOledBattery();
-  }
-
-  // bottom line
-  u8g2.drawHLine(SCREEN_X_BOTTOM_LINE,SCREEN_Y_BOTTOM_LINE,SCREEN_WIDTH-1);
-
-  // transfer internal memory to the display
-  if (sendBuffer) u8g2.sendBuffer();					
-}
-
-void clearOledArray() {
-  for (unsigned int i=0; i < sizeof(oledTextInvert)/sizeof(oledTextInvert[0]); i++) {  // all lines, including the 3rd column
-    oledText[i] = "";
-    oledTextInvert[i] = false;
-  }
-}
-
-void writeOledDirectCommands() {
-  lastOledScreen = last_oled_screen_direct_commands;
-
-  oledDirectCommandsAreBeingDisplayed = true;
-  clearOledArray();
-  #if SCREEN_MAX_COLUMNS == 3
-    oledText[0] = DIRECT_COMMAND_LIST;
-    for (int i=0; i < 4; i++) {
-      oledText[i+1] = directCommandText[i][0];
-    }
-    int j = 0;
-    for (int i=6; i < 10; i++) {
-      oledText[i+1] = directCommandText[j][1];
-      j++;
-    }
-    j=0;
-    for (int i=12; i < 16; i++) {
-      oledText[i+1] = directCommandText[j][2];
-      j++;
-    }
-  #else
-    int j = 0;
-    int k = 0;
-    for (int i=0; i < 12; i++) {
-      oledText[i] = directCommandText[j][k];
-      j++;
-      if ( (i==8) || (i==12) ) {
-        j = 0;
-        k++;
-      }
-    }
   #endif
+}
 
-  writeOledArray(true, false);
-  menuCommandStarted = false;
+void writeFunctions() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledFunctions();
+  #endif
+}
+
+void writeArray(bool isThreeColumns, bool isPassword) {
+  writeArray(isThreeColumns, isPassword, true, false);
+}
+
+void writeArray(bool isThreeColumns, bool isPassword, bool sendBuffer) {
+  writeArray(isThreeColumns, isPassword, sendBuffer, false);
+}
+
+void writeArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
+  writeArray(isThreeColumns ? 3 : 2, isPassword, sendBuffer, drawTopLine);
+}
+
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine) {
+  writeArray(numberOfColumns, isPassword, sendBuffer, drawTopLine, false, false);
+}
+
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine) {
+  writeArray(numberOfColumns, isPassword, sendBuffer, drawTopLine, scrollItems, ScrollTopLine, false);
+}
+
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledArray(numberOfColumns, isPassword, sendBuffer, drawTopLine, scrollItems, ScrollTopLine, forceScroll);
+  #endif
+}
+
+void writeDirectCommands() {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledDirectCommands();
+  #endif
+}
+
+void writeDeepSleepStart(int shutdownReason) {
+  #if TARGET_UI == TARGET_UI_OLED
+    writeOledDeepSleepStart(shutdownReason);
+  #endif
 }
 
 // *********************************************************************************
@@ -4705,19 +4084,21 @@ void deepSleepStart() {
 void deepSleepStart(int shutdownReason) {
   clearOledArray(); 
   setAppnameForOled();
+ 
   int delayPeriod = 2000;
   if (shutdownReason==SLEEP_REASON_INACTIVITY) {
-    oledText[SCREEN_LINE_STATUS] = MSG_AUTO_SLEEP;
     delayPeriod = 10000;
   } else if (shutdownReason==SLEEP_REASON_BATTERY) {
-    oledText[SCREEN_LINE_STATUS] = MSG_BATTERY_SLEEP;
     delayPeriod = 10000;
   }
-  oledText[SCREEN_LINE_SUB_STATUS] = MSG_START_SLEEP;
-  writeOledBattery();
-  writeOledArray(false, false, true, true);
+  writeBattery();
+  writeDeepSleepStart(shutdownReason);
+  
   delay(delayPeriod);
 
-  u8g2.setPowerSave(1);
+  #if TARGET_UI == TARGET_UI_OLED
+    u8g2.setPowerSave(1);
+  #endif
+
   esp_deep_sleep_start();
 }
