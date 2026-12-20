@@ -1,53 +1,52 @@
 #include <Arduino.h>
 #include <WiThrottleProtocol.h>
 
-void writeOledBrowsingForSsids();
-void writeOledNoFoundSsids();
-void writeOledFoundSSids(String soFar);
-void writeOledListedSsids();
-void writeOledConnectingToSsid();
-void writeOledConnectedToSsid();
-void writeOledBonjourSetupFailed();
-void writeOledConnectionToSsidFailed();
+void writeBrowsingForSsids();
+void writeNoFoundSsids();
+void writeFoundSSids(String soFar);
+void writeListedSsids();
+void writeConnectingToSsid();
+void writeConnectedToSsid();
+void writeBonjourSetupFailed();
+void writeConnectionToSsidFailed();
 
-void writeOledBrowsingForWitServices();
-void writeOledBypassWitServiceBrowsing();
-void writeOledNoWitServicesFound();
-void writeOledWitServicesFound();
-void writeOledConnectingToWitService();
-void writeOledConnectionToWitServiceFailed();
-void writeOledConnectedToWitService();
-void writeOledEnterWitServer();
-void writeOledDisconnectWitServer();
+void writeBrowsingForWitServices();
+void writeBypassWitServiceBrowsing();
+void writeNoWitServicesFound();
+void writeWitServicesFound();
+void writeConnectingToWitService();
+void writeConnectionToWitServiceFailed();
+void writeConnectedToWitService();
+void writeEnterWitServer();
+void writeDisconnectWitServer();
 
-void writeOledAppStart();
-void writeOledReconnect();
+void writeAppStart();
+void writeReconnect();
 
-void writeOledRoster(String soFar);
-void writeOledTurnoutList(String soFar, TurnoutAction action);
-void writeOledRouteList(String soFar);
-void writeOledFunctionList(String soFar);
-void writeOledEnterPassword();
-void writeOledMenu(String soFar, bool primeMenu);
-void writeOledAllLocos(bool hideLeadLoco);
-void writeOledEditConsist();
-void writeOledHeartbeatCheck();
+void writeRoster(String soFar);
+void writeTurnoutList(String soFar, TurnoutAction action);
+void writeRouteList(String soFar);
+void writeFunctionList(String soFar);
+void writeEnterPassword();
+void writeMenu(String soFar, bool primeMenu);
+void writeAllLocos(bool hideLeadLoco);
+void writeEditConsist();
+void writeHeartbeatCheck();
 
-void writeOledSpeed();
+void writeSpeed();
 
-void writeOledSpeedStepMultiplier();
-void writeOledGuestMode();
-void writeOledBattery();
-void writeOledFunctions();
+void writeSpeedStepMultiplier();
+void writeGuestMode();
+void writeBattery();
+void writeFunctions();
 
-void writeOledArray(bool isThreeColumns, bool isPassword);
-void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer);
-void writeOledArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool drawTopLine);
-void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine);
-void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine);
-void writeOledArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll);
+void writeArray(bool isThreeColumns, bool isPassword);
+void writeArray(bool isThreeColumns, bool isPassword, bool sendBuffer);
+void writeArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool drawTopLine);
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine);
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine);
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll);
 
-void clearOledArray();
-void writeOledDirectCommands();
+void writeDirectCommands();
 
-void writeOledDeepSleepStart(int shutdownReason);
+void writeDeepSleepStart(int shutdownReason);

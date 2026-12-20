@@ -13,7 +13,7 @@
 - Added the concept of screen profiles.  Only two available for the moment: `SCREEN_128_64` and `SCREEN_64_128`.  Defaults to `SCREEN_128_64`.  
   Use `#define SCREEN_SIZE SCREEN_64_128`  
   This is not completely ready, so it is available, but I will not do a release yet.
-- Separated the oLED UI code into a new file to make it easier to support different screen types in the future.
+- Separated the oLED UI code into a new file to make it easier to support different screen types in the future.  Modified so that the ui specific .cpp file is required to implement all the write...() methods.
 
 ### V1.124 (2026-12-14)
 

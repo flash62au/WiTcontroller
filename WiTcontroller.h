@@ -213,49 +213,9 @@ void receivingServerInfoOled(int, int);
 void setMenuTextForOled(int);
 void refreshOled();
 
-// external functions
-void writeBrowsingForSsids();
-void writeNoFoundSsids();
-void writeFoundSSids(String);
-void writeListedSsids();
-void writeConnectingToSsid();
-void writeConnectedToSsid();
-void writeBonjourSetupFailed();
-void writeConnectionToSsidFailed();
-
-void writeBrowsingForWitServices();
-void writeBypassWitServiceBrowsing();
-void writeNoWitServicesFound();
-void writeWitServicesFound();
-void writeConnectingToWitService();
-void writeConnectionToWitServiceFailed();
-void writeConnectedToWitService();
-void writeEnterWitServer();
-void writeDisconnectWitServer();
-
-void writeAppStart();
-
-void writeRoster(String);
-void writeTurnoutList(String, TurnoutAction);
-void writeRouteList(String);
-void writeFunctionList(String);
-void writeEnterPassword(void);
-void writeMenu(String, bool);
-void writeAllLocos(bool);
-void writeEditConsist();
-void writeHeartbeatCheck(void);
-void writeGuestMode(void);
-void writeSpeed(void);
-void writeSpeedStepMultiplier();
-void writeBattery();
-void writeFunctions(void);
-void writeArray(bool, bool);
-void writeArray(bool, bool, bool);
-void writeArray(bool, bool, bool, bool);
-void writeArray(int, bool, bool, bool);
-void writeArray(int, bool, bool, bool, bool, bool);
 void clearOledArray();
-void writeDirectCommands(void);
+
+// *********************************************************************************
 
 void deepSleepStart();
 void deepSleepStart(int);
