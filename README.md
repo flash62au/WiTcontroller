@@ -978,15 +978,15 @@ The pot can be set to have 8 defined 'notches' (the default) or just a linear va
 
 If you want to have the 8 notches:
 
-a) You must define the values the pot will send at each of 8 points - ``THROTTLE_POT_NOTCH_VALUES``.  Note that you should avoid the value zero (0) for notch zero.  Use at least 1 instead.
+* You must define the values the pot will send at each of 8 points - ``THROTTLE_POT_NOTCH_VALUES``.  Note that you should avoid the value zero (0) for notch zero.  Use at least 1 instead.
 
   The example values above are useble for a 10k ohm pot but any value pot can be used. Just adjust the numbers.
 
-b) You must define what speed should be sent for each notch - ``THROTTLE_POT_NOTCH_SPEEDS``
+* You must define what speed should be sent for each notch - ``THROTTLE_POT_NOTCH_SPEEDS``
 
 If you want a linear speed instead of notches:
 
-a) You must define the values the pot will send at at zero throw and full throw in the first and last of the 8 values in ``THROTTLE_POT_NOTCH_VALUES``.  The other values will be ignored but you still need to include 8 values.  (They can be zero.)  Note that you should avoid the value zero (0) for notch zero.  Use at least 1 instead.
+* You must define the values the pot will send at at zero throw and full throw in the first and last of the 8 values in ``THROTTLE_POT_NOTCH_VALUES``.  The other values will be ignored but you still need to include 8 values.  (They can be zero.)  Note that you should avoid the value zero (0) for notch zero.  Use at least 1 instead.
 
 Sumner Patterson has developed an app to help find the appropriate pot values for the ``THROTTLE_POT_NOTCH_VALUES``.
 
@@ -994,7 +994,7 @@ Sumner Patterson has developed an app to help find the appropriate pot values fo
 
 ### Optional use of a voltage divider to show the battery charge level
 
-See diagram above for how to wire in the volage divider.  47k resistors are used, but this can be varied as long as the output to the pin is limited to below 3.3v. See additional information related to the Pangodream Library that WiTcontroller uses here... https://www.pangodream.es/tag/18650-ion-li
+See diagram above for how to wire in the volage divider.  47k resistors are used, but this can be varied as long as the output to the pin is limited to below 3.3v. See additional information related to the Pangodream Library that WiTcontroller uses here... [https://www.pangodream.es/tag/18650-ion-li](https://www.pangodream.es/tag/18650-ion-li)
 
 The diagram has the voltage divider spliced into battery leads, but you can solder the positive in to the back of the battery connector (on the ESP32) if you prefer. The ground can be taken from any ground pin.
 
@@ -1016,10 +1016,10 @@ If the battery does not show 100% when plugged into the charger, you may need to
   
   ``#define WITCONTROLLER_DEBUG    0``
 
-  a) **Make sure your battery is fully charged** first! <br/>
-  b) Upload the code WiTcontroller code if you have not already done so.  <br/>
-  c) Open the serial monitor.  <br/>
-  d) Wait. (Don't connect to a WiThrottle server.) <br/>
+  a) **Make sure your battery is fully charged** first!  
+  b) Upload the code WiTcontroller code if you have not already done so.  
+  c) Open the serial monitor.  
+  d) Wait. (Don't connect to a WiThrottle server.)  
   You will see lines like...
 
   ```console
@@ -1028,11 +1028,11 @@ If the battery does not show 100% when plugged into the charger, you may need to
   BATTERY If Battery full, BATTERY_CONVERSION_FACTOR should be: 1.69 (10014)
   ```
 
-  Let it run for a while. <br/>
-  e) Note one of the recommended values (it will vary a bit) and enter it into the define in your ``config_buttons.h`` <br/>
-  f) Re-upload code and connect to a server <br/>
-  g) Confirm that the battery reads 100% (repeat if not) <br/>
-  h) Run the WiTcontroller on battery for few hours and confirm the battery level is droping at an expected rate.  <br/>
+  Let it run for a while.  
+  e) Note one of the recommended values (it will vary a bit) and enter it into the define in your ``config_buttons.h``  
+  f) Re-upload code and connect to a server  
+  g) Confirm that the battery reads 100% (repeat if not)  
+  h) Run the WiTcontroller on battery for few hours and confirm the battery level is droping at an expected rate.  
       (adjust the conversion factor if not.)
 
 *To show the calculated percentage*, set the following to ``true`` The default is ``false``.
@@ -1169,7 +1169,7 @@ By default only the first matching function will be activated. You can instead h
 
 Up to 11 custom Withrotle commands can be assigned to the additional buttons.
 
-These can be any legitimate WiThrottle protocol command enclosed in quotes or double quotes. refer to https://www.jmri.org/help/en/package/jmri/jmrit/withrottle/Protocol.shtml
+These can be any legitimate WiThrottle protocol command enclosed in quotes or double quotes. refer to [https://www.jmri.org/help/en/package/jmri/jmrit/withrottle/Protocol.shtml](https://www.jmri.org/help/en/package/jmri/jmrit/withrottle/Protocol.shtml)
 
 These are created by assing values to ``CUSTOM_COMMAND_1`` to ``CUSTOM_COMMAND_11``. e.g.
 
