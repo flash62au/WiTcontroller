@@ -1,20 +1,5 @@
-<style>
-  .gh-alert { padding: 12px 16px; margin: 16px 0; border-left: 4px solid; border-radius: 4px; }
-  .gh-alert-title { font-weight: bold; margin-bottom: 4px; display: block; }
-  .gh-alert-note { border-color: #0969da; background-color: #ddf4ff; }
-  .gh-alert-note .gh-alert-title { color: #0969da; }
-  .gh-alert-tip { border-color: #1a7f37; background-color: #dafbe1; }
-  .gh-alert-tip .gh-alert-title { color: #1a7f37; }
-  .gh-alert-important { border-color: #8250df; background-color: #fbefff; }
-  .gh-alert-important .gh-alert-title { color: #8250df; }
-  .gh-alert-warning { border-color: #9a6700; background-color: #fff8c5; }
-  .gh-alert-warning .gh-alert-title { color: #9a6700; }
-  .gh-alert-caution { border-color: #cf222e; background-color: #ffebe9; }
-  .gh-alert-caution .gh-alert-title { color: #cf222e; }
-</style>
-
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+function renderGhAlerts() {
   const types = {
     "[!NOTE]": ["Note", "gh-alert-note"],
     "[!TIP]": ["Tip", "gh-alert-tip"],
@@ -22,12 +7,18 @@ document.addEventListener("DOMContentLoaded", () => {
     "[!WARNING]": ["Warning", "gh-alert-warning"],
     "[!CAUTION]": ["Caution", "gh-alert-caution"]
   };
+
   document.querySelectorAll("blockquote").forEach(bq => {
     const firstP = bq.querySelector("p");
     if (!firstP) return;
+
+    const text = firstP.textContent.trim();
     for (const [tag, [label, cls]] of Object.entries(types)) {
-      if (firstP.innerHTML.startsWith(tag)) {
-        firstP.innerHTML = firstP.innerHTML.replace(tag, "").replace(/^<br\s*\/?>|\n/, "");
+      if (text.toUpperCase().startsWith(tag)) {
+        firstP.innerHTML = firstP.innerHTML.replace(
+          new RegExp(`^\\s*\\[!(${label})\\]\\s*(<br\\s*\\/?>|\\n)?`, "i"),
+          ""
+        );
         const div = document.createElement("div");
         div.className = `gh-alert ${cls}`;
         div.innerHTML = `<span class="gh-alert-title">${label}</span>${bq.innerHTML}`;
@@ -36,7 +27,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
-});
+}
+
+document.addEventListener("DOMContentLoaded", renderGhAlerts);
+window.addEventListener("load", renderGhAlerts);
 </script>
 
 # WiTcontroller
