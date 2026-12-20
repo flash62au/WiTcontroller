@@ -1,5 +1,7 @@
 # Instructions for Forking the code
 
+<img src="images/witcontroller_icon.png" width="50" style="float:right;" />
+
 If you plan to modify the code it is recommended that you create your own GitHub fork of my repository and post your mods there.
 
 That way:

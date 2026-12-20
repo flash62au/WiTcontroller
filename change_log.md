@@ -1,5 +1,7 @@
 # Change Log
 
+<img src="images/witcontroller_icon.png" width="50" style="float:right;" />
+
 - [Version Information](#versions)
 - [TODO List](#todo)
 

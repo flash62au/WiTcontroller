@@ -16,7 +16,7 @@ A WiTcontroller is a simple DIY, handheld controller that talks to a WiThrottle 
 
 There are a number of excellent DIY DCC controllers available, but most require a lot of components and a lot of soldering.  I wanted to create the simplest possible controller so that it would be as easy (as possible) to make one.
 
-In its basic form, the WiTcontroller uses only four components plus a battery.  You can even put it together without soldering, though I don't recommend that for long term use.
+In its basic form, the WiTcontroller uses only four components plus a battery. (With the combined oLED and rotary encode boards you can reduce that to three components.) You can even put it together without soldering, though I don't recommend that for long term use.
 
 While the basic form is simple, the design is flexible and you can add several additional components if you wish.
 
@@ -136,7 +136,9 @@ While the basic form is simple, the design is flexible and you can add several a
 
 12. *Optional:* **A 1.3" or 2.4" OLED Display** (128x64) can be used instead of the 0.96" OLED Display 128x64 ([Example](https://www.aliexpress.com/item/32683094040.html?spm=a2g0o.order_list.order_list_main.110.25621802jRBB7y)) Note: You will need to make a minor change in the config file for this to work correctly.
 
-13. *Optional* The boards that combine an oLED with a rotary encoder can be used instead of the two individual components. ([Example](https://www.temu.com/au/0-96-1-3-inch-oled-display-driver-module--with-ec11-rotary--module-iic-interface-g-605791377543962.html?_oak_mp_inf=EJqm997s3okBGiA0MDQ2YmZmYzkxYWM0ZTA4OTBiZTk5ZmE1NWVlY2E3YSCJgM35mjQ%3D&top_gallery_url=https%3A%2F%2Fimg.kwcdn.com%2Fproduct%2Ffancy%2Ff06379d1-0b45-45a8-9264-10699608a2d5.jpg&spec_gallery_id=605791377543962&refer_page_sn=10009&freesia_scene=2&_oak_freesia_scene=2&_oak_rec_ext_1=NTYw&search_key=OLED%20Display%20Module%20With%20encoder&refer_page_el_sn=200049&ab_scene=1&refer_page_name=search_result&refer_page_id=10009_1793940410469_t5yf76ln96&_x_sessn_id=y3lai9j7l9)) These also have the advantage of including two buttons that can make use of the 'Optional Additional buttons' feature of WiTcontroller.
+13. *Optional* The boards that combine an oLED with a rotary encoder can be used instead of the two individual components. ([Example](https://www.temu.com/au/0-96-1-3-inch-oled-display-driver-module--with-ec11-rotary--module-iic-interface-g-605791377543962.html?_oak_mp_inf=EJqm997s3okBGiA0MDQ2YmZmYzkxYWM0ZTA4OTBiZTk5ZmE1NWVlY2E3YSCJgM35mjQ%3D&top_gallery_url=https%3A%2F%2Fimg.kwcdn.com%2Fproduct%2Ffancy%2Ff06379d1-0b45-45a8-9264-10699608a2d5.jpg&spec_gallery_id=605791377543962&refer_page_sn=10009&freesia_scene=2&_oak_freesia_scene=2&_oak_rec_ext_1=NTYw&search_key=OLED%20Display%20Module%20With%20encoder&refer_page_el_sn=200049&ab_scene=1&refer_page_name=search_result&refer_page_id=10009_1793940410469_t5yf76ln96&_x_sessn_id=y3lai9j7l9)) These also have the advantage of including two buttons that can make use of the 'Optional Additional buttons' feature of **WiTcontroller**.
+
+    Also see the [notes below](#rotated-display) if you wish to rotate the board/display 90 degrees.
 
 14. *Optional:* Though not recommended, it is possible to use a **Potentiometer** instead of the Rotary Encoder for throttle control.  The code supports it if you make the appropriate configuration changes in ``config_buttons.h``.   However this has had only limited testing. <br/> This is documented to some degree in [config_buttons_example.h](config_buttons_example.h) if you wish to try it.
 
@@ -939,12 +941,13 @@ Rotation Reference:
 
 ### Rotated Display
 
+<img src="images/combined-oled-and-encoder.png" width="150" style="float:right;" />
+
 Support for a 90 degree rotated 128x64 display is available (i.e. 64x128)
 To use it, select an appropriate rotated u8g2 display constructor above and add/uncomment the following line  
 ``#define SCREEN_SIZE SCREEN_64_128``
 
 This is useful for the boards that combine an oLED, Rotary Encoder and two buttons.
-![Rotated Display](./images/combined-oled-and-encoder.png)
 
 <hr style="height: 1px;">
 
@@ -1312,6 +1315,8 @@ If you are interested, please contact me directly for instructions.
 If you plan to modify the code to make you own version, it is recommended that you create your own GitHub fork of my repository and post your mods there.
 
 [Instructions on how to do so are here](forking.md).
+
+The most recent versions of **WiTcontroller** have split out the code that actually writes to the screen. This is to 'hopefully' make it easier to add support for differnt types and sizes of screens.  The primary requirements are to set the defines `TARGET_UI` and `SCREEN_SIZE`. Then to create the appropriate `ui/ui...h` and `ui/ui...cpp` files to implement the `write..()` methods, and to create an approapriate screen definiton `.h` file (see the `screen-profiles` folder for examples.
 
 <hr style="border: none; height: 4px; background-color: #007bff; border-radius: 2px;">
 
