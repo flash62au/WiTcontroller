@@ -581,7 +581,7 @@ Pressing the Encoder button while the ESP32 is in Deep Sleep will revive it.
 
 <br/>
 
-----
+<hr style="height: 1px;">
 
 ### Screens
 
@@ -654,7 +654,7 @@ mmmmmmmmm
 
 ![Direct Commands List](images/screenshots/direct_commands_list.jpg)
 
-----
+<hr style="height: 1px;">
 
 ### Default number key assignments (0-9)  (outside the menu)
 
@@ -781,7 +781,8 @@ If you wish to increase speed by rotating the encoder in the opposite direction 
 The way to add additional buttons changed in version 1.83.  The old way will continue to work but only the new way is described here.
 
 To use the new format:
-*  ``USE_NEW_ADDITIONAL_BUTTONS_FORMAT`` must be set to ``true``
+
+* ``USE_NEW_ADDITIONAL_BUTTONS_FORMAT`` must be set to ``true``
 * ``NEW_MAX_ADDITIONAL_BUTTONS`` must be set to the number of buttons you want to use.  This **must** be ``1`` or more. never 0.
 
 Then the following lists MUST have the same number of elements as NEW_MAX_ADDITIONAL_BUTTONS.
@@ -917,7 +918,7 @@ The default is ``false``.
 
 WitController will support any OLED display with a resolution of 128x64 that is supported by the U8g2 library.  This include displays up to 2.4 inch.
 
-The complete list is available here: https://github.com/olikraus/u8g2/wiki/u8g2setupcpp
+The complete list is available here: [https://github.com/olikraus/u8g2/wiki/u8g2setupcpp](https://github.com/olikraus/u8g2/wiki/u8g2setupcpp)
 
 The ``OLED_TYPE`` define will need to be updated to whatever display you have
 
