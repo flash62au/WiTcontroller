@@ -1,3 +1,33 @@
+
+<style>
+  .gh-alert { padding: 12px 16px; margin: 16px 0; border-left: 4px solid; border-radius: 4px; }
+  .gh-alert-title { font-weight: bold; margin-bottom: 4px; display: block; }
+  .gh-alert-note { border-color: #0969da; background-color: #ddf4ff; }
+  .gh-alert-note .gh-alert-title { color: #0969da; }
+  .gh-alert-warning { border-color: #9a6700; background-color: #fff8c5; }
+  .gh-alert-warning .gh-alert-title { color: #9a6700; }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const types = { "[!NOTE]": ["Note", "gh-alert-note"], "[!WARNING]": ["Warning", "gh-alert-warning"] };
+  document.querySelectorAll("blockquote").forEach(bq => {
+    const firstP = bq.querySelector("p");
+    if (!firstP) return;
+    for (const [tag, [label, cls]] of Object.entries(types)) {
+      if (firstP.innerHTML.startsWith(tag)) {
+        firstP.innerHTML = firstP.innerHTML.replace(tag, "").replace(/^<br\s*\/?>|\n/, "");
+        const div = document.createElement("div");
+        div.className = `gh-alert ${cls}`;
+        div.innerHTML = `<span class="gh-alert-title">${label}</span>${bq.innerHTML}`;
+        bq.replaceWith(div);
+        break;
+      }
+    }
+  });
+});
+</script>
+
 # WiTcontroller
 
 <img src="images/witcontroller_icon.png" width="50" style="float:right;" />
@@ -80,7 +110,7 @@ While the basic form is simple, the design is flexible and you can add several a
 
 ### Required Components
 
-1. **WeMos Lite LOLIN32**  (ESP32 Arduino with LiPo charger) ([Example](https://www.ebay.com.au/itm/284800618644?hash=item424f709094:g:-soAAOSwHslfC9ce&frcectupt=true)) 
+1. **WeMos Lite LOLIN32**  (ESP32 Arduino with LiPo charger) ([Example](https://www.ebay.com.au/itm/284800618644?hash=item424f709094:g:-soAAOSwHslfC9ce&frcectupt=true))
 
     Note: *Any ESP32 will work but the pinouts may need to be adjusted, and a separate LiPo charger may be required*
 
