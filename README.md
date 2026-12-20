@@ -1,3 +1,18 @@
+<style>
+  .gh-alert { padding: 12px 16px; margin: 16px 0; border-left: 4px solid; border-radius: 4px; }
+  .gh-alert-title { font-weight: bold; margin-bottom: 4px; display: block; }
+  .gh-alert-note { border-color: #0969da; background-color: #ddf4ff; }
+  .gh-alert-note .gh-alert-title { color: #0969da; }
+  .gh-alert-tip { border-color: #1a7f37; background-color: #dafbe1; }
+  .gh-alert-tip .gh-alert-title { color: #1a7f37; }
+  .gh-alert-important { border-color: #8250df; background-color: #fbefff; }
+  .gh-alert-important .gh-alert-title { color: #8250df; }
+  .gh-alert-warning { border-color: #9a6700; background-color: #fff8c5; }
+  .gh-alert-warning .gh-alert-title { color: #9a6700; }
+  .gh-alert-caution { border-color: #cf222e; background-color: #ffebe9; }
+  .gh-alert-caution .gh-alert-title { color: #cf222e; }
+</style>
+
 <script>
 function renderGhAlerts() {
   const types = {
