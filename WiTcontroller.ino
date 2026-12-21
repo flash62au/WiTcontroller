@@ -706,15 +706,22 @@ void browseSsids() { // show the found SSIDs
   debug_println("Waiting for Scan Results");
   int numSsids = -1;
   dotCount=0;
+  double dotTime = millis();
   while ( (numSsids < 0)  && ((nowTime-startTime) <= 15000) ) { // wait up to 15 seconds
     numSsids = WiFi.scanComplete();
     // debug_print(" ");debug_print(numSsids);debug_print(" ");
-    delay(250);
     nowTime = millis();
-    dotCount++;
-    writeBrowsingForSsids();
-    checkMenuScrollingRefreshCounters();
+
+    if (nowTime-dotTime >= SCROLLING_MENU_REFRESH_PERIOD) {
+      dotTime = millis();
+      dotCount++;
+      debug_print(".");
+      writeBattery();
+      writeBrowsingForSsids();
+      checkMenuScrollingRefreshCounters();
+    }
   }
+  debug_println("");
   debug_println("Scan Complete");
 
   startWaitForSelection = millis();
@@ -801,7 +808,7 @@ void browseSsids() { // show the found SSIDs
     }
 
     clearOledArray(); 
-    // oledText[SCREEN_LINE_SSIDS_LISTED] = MSG_SSIDS_FOUND;
+    oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SSIDS_FOUND;
     writeFoundSSids("");
 
     keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
@@ -1072,67 +1079,125 @@ void witServiceLoop() {
 }
 
 void browseWitService() {
-  debug_println("browseWitService()");
-
-  keypadUseType = KEYPAD_USE_SELECT_WITHROTTLE_SERVER;
-
-  double startTime = millis();
-  double nowTime = startTime;
+  static mdns_search_once_t *search = nullptr;
+  static mdns_result_t *results = nullptr;
+  static unsigned long searchStartTime = 0;
+  static unsigned long dotTime = 0;
+  static bool searchInitialized = false;
 
   const char * service = "withrottle";
   const char * proto= "tcp";
 
-  debug_printf("Browsing for service _%s._%s.local. on %s ... ", service, proto, selectedSsid.c_str());
-  clearOledArray();
-  writeBattery();
-  resetMenuScrollingRefreshCounters();
-  writeBrowsingForWitServices();
-  
-  startWaitForSelection = millis();
+  if (!searchInitialized) {
+    debug_println("browseWitService()");
+    keypadUseType = KEYPAD_USE_SELECT_WITHROTTLE_SERVER;
 
-  noOfWitServices = 0;
-  // if ( (selectedSsid.substring(0,6) == "DCCEX_") && (selectedSsid.length()==12) ) {
-  if ( (selectedSsid.indexOf("DCCEX")>=0) || (selectedSsid.indexOf("DCC-EX")>=0) ) {
-    debug_println(MSG_BYPASS_WIT_SERVER_SEARCH);
+    debug_printf("Browsing for service _%s._%s.local. on %s ... ", service, proto, selectedSsid.c_str());
+    clearOledArray();
     writeBattery();
-    writeBypassWitServiceBrowsing();
-    delay(500);
-  } else {
-    dotCount = 0;
-    while ( (noOfWitServices == 0) 
-    && ((nowTime-startTime) <= MDNS_WAIT_TIME)) { // try for 10 seconds (or whatever MDNS_WAIT_TIME is set to) 
-      noOfWitServices = MDNS.queryService(service, proto);
+    resetMenuScrollingRefreshCounters();
+    writeBrowsingForWitServices();
+    startWaitForSelection = millis();
+
+    noOfWitServices = 0;
+    searchStartTime = millis();
+    if ( (selectedSsid.indexOf("DCCEX")>=0) || (selectedSsid.indexOf("DCC-EX")>=0) ) {
+      debug_println(MSG_BYPASS_WIT_SERVER_SEARCH);
+      writeBattery();
+      writeBypassWitServiceBrowsing();
+      delay(500);
+      searchInitialized = true;
+    } else {
+      dotCount = 0;
+      dotTime = searchStartTime;
+      search = mdns_query_async_new(NULL, "_withrottle", "_tcp", MDNS_TYPE_PTR, 3000, 20, NULL);
+      if (!search) {
+        debug_println("Failed to start asynchronous mDNS service query");
+        searchInitialized = true;
+      } else {
+        searchInitialized = true;
+        return;
+      }
+    }
+  }
+
+  if (search) {
+    if (millis() - dotTime >= SCROLLING_MENU_REFRESH_PERIOD) {
+      dotTime = millis();
+      dotCount++;
+      debug_print(".");
       writeBattery();
       writeBrowsingForWitServices();
       checkMenuScrollingRefreshCounters();
-      dotCount++;
-      debug_print(".");
-      nowTime = millis();
     }
+
+    if (!mdns_query_async_get_results(search, 0, &results)) {
+      return;
+    }
+
+    esp_err_t deleteError = mdns_query_async_delete(search);
+    if (deleteError != ESP_OK) {
+      debug_printf("Failed to delete asynchronous mDNS query: %d\n", deleteError);
+    }
+    search = NULL;
+
+    for (mdns_result_t *result = results; result; result = result->next) {
+      noOfWitServices++;
+    }
+
+    if (noOfWitServices == 0 && millis() - searchStartTime <= MDNS_WAIT_TIME) {
+      if (results) {
+        mdns_query_results_free(results);
+        results = NULL;
+      }
+      search = mdns_query_async_new(NULL, "_withrottle", "_tcp", MDNS_TYPE_PTR, 3000, 20, NULL);
+      if (!search) {
+        debug_println("Failed to restart asynchronous mDNS service query");
+      } else {
+        return;
+      }
+    }
+
     debug_println("");
   }
-  
 
   foundWitServersCount = (noOfWitServices < maxFoundWitServers) ? noOfWitServices : maxFoundWitServers;  // only room for this many
   if (noOfWitServices > 0) {
-    for (int i = 0; ((i < noOfWitServices) && (i<maxFoundWitServers)); ++i) {
-      foundWitServersNames[i] = MDNS.hostname(i);
-      // foundWitServersIPs[i] = MDNS.IP(i);
-      foundWitServersIPs[i] = ESPMDNS_IP_ATTRIBUTE_NAME;
-      foundWitServersPorts[i] = MDNS.port(i);
-      // debug_print("txt 0: key: "); debug_print(MDNS.txtKey(i,0)); debug_print(" value: '"); debug_print(MDNS.txt(i,0)); debug_println("'");
-      // debug_print("txt 1: key: "); debug_print(MDNS.txtKey(i,1)); debug_print(" value: '"); debug_print(MDNS.txt(i,1)); debug_println("'");
-      // debug_print("txt 2: key: "); debug_print(MDNS.txtKey(i,2)); debug_print(" value: '"); debug_print(MDNS.txt(i,2)); debug_println("'");
-      // debug_print("txt 3: key: "); debug_print(MDNS.txtKey(i,3)); debug_print(" value: '"); debug_println(MDNS.txt(i,3)); debug_println("'");
-      if (MDNS.hasTxt(i,"jmri")) {
-        String node = MDNS.txt(i,"node");
+    mdns_result_t *result = results;
+    for (int i = 0; result && i < foundWitServersCount; ++i, result = result->next) {
+      foundWitServersNames[i] = result->hostname ? result->hostname : "";
+
+      mdns_ip_addr_t *address = result->addr;
+      while (address && address->addr.type != MDNS_IP_PROTOCOL_V4) {
+        address = address->next;
+      }
+      foundWitServersIPs[i] = address ? IPAddress(address->addr.u_addr.ip4.addr) : IPAddress();
+      foundWitServersPorts[i] = result->port;
+
+      const char *jmriVersion = NULL;
+      const char *nodeName = NULL;
+      for (size_t txtIndex = 0; txtIndex < result->txt_count; ++txtIndex) {
+        if (strcmp(result->txt[txtIndex].key, "jmri") == 0) {
+          jmriVersion = result->txt[txtIndex].value;
+        } else if (strcmp(result->txt[txtIndex].key, "node") == 0) {
+          nodeName = result->txt[txtIndex].value;
+        }
+      }
+      if (jmriVersion) {
+        String node = nodeName ? nodeName : "";
         node.toLowerCase();
         if (foundWitServersNames[i].equals(node)) {
-          foundWitServersNames[i] = "JMRI  (v" + MDNS.txt(i,"jmri") + ")";
+          foundWitServersNames[i] = "JMRI  (v" + String(jmriVersion) + ")";
         }
       }
     }
   }
+  if (results) {
+    mdns_query_results_free(results);
+    results = NULL;
+  }
+  searchInitialized = false;
+
   // if ( (selectedSsid.substring(0,6) == "DCCEX_") && (selectedSsid.length()==12) ) {
   if ( (selectedSsid.indexOf("DCCEX")>=0) || (selectedSsid.indexOf("DCC-EX")>=0) ) {
     foundWitServersIPs[foundWitServersCount].fromString("192.168.4.1");
@@ -1152,7 +1217,7 @@ void browseWitService() {
   } else {
     debug_print(noOfWitServices);  debug_println(MSG_SERVICES_FOUND);
     clearOledArray(); 
-    oledText[SCREEN_LINE_SUB_SUB_STATUS] = MSG_SERVICES_FOUND;
+    oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SERVICES_FOUND;
 
     for (int i = 0; i < foundWitServersCount; ++i) {
       // Print details for each service found
@@ -2261,11 +2326,6 @@ void doKeyPress(char key, bool pressed) {
 
             if (menuCommandStarted) { // append to the string
 
-              // if ( ((menuCommand.length() == 0) && (menuCharsRequired[key-48] == MENU_ITEM_TYPE_DIRECT_COMMAND))
-              // || ((menuCommand.length() == 1) && (menuCharsRequired[menuCommand.charAt(0)-48] == MENU_ITEM_TYPE_SUB_MENU))
-              // || ((menuCommand.length() == 1) && (menuCharsRequired[menuCommand.charAt(0)-48] == MENU_ITEM_TYPE_DIRECT_COMMAND))
-              // || ((menuCommand.length() == 2) && (menuCharsRequired[menuCommand.charAt(1)-38] == MENU_ITEM_TYPE_DIRECT_COMMAND)) ) { 
-
               if ( ((menuCommand.length() == 0) 
                     && (menuCharsRequired[index0] == MENU_ITEM_TYPE_DIRECT_COMMAND))
               || ((menuCommand.length() == 1) 
@@ -2278,17 +2338,14 @@ void doKeyPress(char key, bool pressed) {
                 debug_println("doKeyPress(): MENU_ITEM_TYPE_DIRECT_COMMAND : ");
                 menuCommand += key;
                 doMenu();
+
               } else {
                 if ((menuCharsRequired[index0] == MENU_ITEM_TYPE_SUB_MENU) 
                 && (menuCommand.length() == 0)) {  // menu type needs only one char
                   debug_println("doKeyPress(): MENU_ITEM_TYPE_SUB_MENU : "); 
                   menuCommand += key;
                   writeMenu(menuCommand, false);
-                // } else if ( (menuCharsRequired[index0] == MENU_ITEM_TYPE_SELECT_FROM_LIST) 
-                //           && (menuCommand.length() == 0)) {  // menu type needs only one char
-                //   debug_println("doKeyPress(): MENU_ITEM_TYPE_SELECT_FROM_LIST : "); 
-                //   menuCommand += key;
-                //   writeMenu(menuCommand, false);
+
                 } else {  //menu type allows/requires more than one char
                   debug_println("doKeyPress(): MENU_ITEM_TYPE_ONE_OR_MORE_CHARS");
                   menuCommand += key;
@@ -2353,6 +2410,8 @@ void doKeyPress(char key, bool pressed) {
       case KEYPAD_USE_SELECT_WITHROTTLE_SERVER:
         debug_print("doKeyPress(): key: Select wit... "); debug_println(key);
         switch (key){
+          case '5': case '6': case '7': case '8': case '9':
+             if (SCREEN_MAX_LINES_IN_MENU <= 5) break;
           case '0': case '1': case '2': case '3': case '4':
             selectWitServer(key - '0');
             break;
@@ -2373,8 +2432,9 @@ void doKeyPress(char key, bool pressed) {
       case KEYPAD_USE_SELECT_SSID:
         debug_print("doKeyPress(): key ssid... "); debug_println(key);
         switch (key){
-          case '0': case '1': case '2': case '3': case '4': 
           case '5': case '6': case '7': case '8': case '9':
+             if (SCREEN_MAX_LINES_IN_MENU <= 5) break;
+          case '0': case '1': case '2': case '3': case '4': 
             selectSsid(key - '0');
             break;
           case '#': // show found SSIds
@@ -2391,8 +2451,9 @@ void doKeyPress(char key, bool pressed) {
       case KEYPAD_USE_SELECT_SSID_FROM_FOUND:
         debug_print("doKeyPress(): key ssid from found... "); debug_println(key);
         switch (key){
-          case '0': case '1': case '2': case '3': case '4':
           case '5': case '6': case '7': case '8': case '9': 
+             if (SCREEN_MAX_LINES_IN_MENU <= 5) break;
+          case '0': case '1': case '2': case '3': case '4':
             selectSsidFromFound(key - '0'+(page*SCREEN_MAX_LINES_IN_MENU));
             break;
           case '#': // next page
@@ -2420,8 +2481,9 @@ void doKeyPress(char key, bool pressed) {
       case KEYPAD_USE_SELECT_ROSTER:
         debug_print("doKeyPress(): key Roster... "); debug_println(key);
         switch (key){
-          case '0': case '1': case '2': case '3': case '4': 
           case '5': case '6': case '7': case '8': case '9':
+            if (SCREEN_MAX_LINES_IN_MENU <= 5) break;
+          case '0': case '1': case '2': case '3': case '4': 
             selectRoster((key - '0')+(page*SCREEN_MAX_LINES_IN_MENU));
             break;
           case '#':  // next page
@@ -2450,7 +2512,7 @@ void doKeyPress(char key, bool pressed) {
         debug_print("doKeyPress(): key turnouts... "); debug_println(key);
         switch (key){
           case '5': case '6': case '7': case '8': case '9':
-            if (SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS) break;
+            if ( (SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS) && (SCREEN_MAX_COLUMNS > 1) ) break;
           case '0': case '1': case '2': case '3': case '4': 
             selectTurnoutList((key - '0')+(page*turnoutPageSize), (keypadUseType == KEYPAD_USE_SELECT_TURNOUTS_THROW) ? TurnoutThrow : TurnoutClose);
             break;
@@ -2478,7 +2540,7 @@ void doKeyPress(char key, bool pressed) {
         debug_print("doKeyPress(): key routes... "); debug_println(key);
         switch (key){
           case '5': case '6': case '7': case '8': case '9':
-            if (SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS) break;
+            if ( (SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS) && (SCREEN_MAX_COLUMNS > 1) ) break;
           case '0': case '1': case '2': case '3': case '4': 
             selectRouteList((key - '0')+(page*routePageSize));
             break;

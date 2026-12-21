@@ -16,6 +16,7 @@
   Use `#define SCREEN_SIZE SCREEN_64_128`  
   This is not completely ready, so it is available, but I will not do a release yet.
 - Separated the oLED UI code into a new file to make it easier to support different screen types in the future.  Modified so that the ui specific .cpp file is required to implement all the write...() methods.
+- AI rewrite of the mDNS search to make it non-blocking.
 
 ### V1.124 (2026-12-14)
 
