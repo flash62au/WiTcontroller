@@ -680,7 +680,7 @@ void browseSsids() { // show the found SSIDs
 
   debug_println("Browsing for ssids");
   clearOledArray(); 
-  setAppnameForOled();
+  setAppNameInOledText();
   writeBattery();
   dotCount = 0;
   resetMenuScrollingRefreshCounters();
@@ -807,9 +807,7 @@ void browseSsids() { // show the found SSIDs
       debug_println(foundSsids[i]);      
     }
 
-    clearOledArray(); 
-    oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SSIDS_FOUND;
-    writeFoundSSids("");
+    showListOfFoundSSids();
 
     keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
     ssidConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
@@ -917,12 +915,32 @@ void enterSsidPassword() {
     ssidPasswordChanged = false;
   }
 }
-void showListOfSsids() {  // show the list from the specified values in config_network.h
+
+// show the list of discovered SSIDs
+void showListOfFoundSSids() {
+  lastOledScreen = last_oled_screen_ssids_found_list;
+  menuIsShowing = true;
+  menuIsScrollingPossible = true;
+  keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
+  clearOledArray();
+  oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SSIDS_FOUND;
+  for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && ((page*SCREEN_MAX_LINES_IN_MENU)+i)<foundSsidsCount; i++) {  // only networks found in this scan
+    if (foundSsids[(page * SCREEN_MAX_LINES_IN_MENU) + i].length()>0) {
+      oledText[i] = String(i) + ": " 
+      + foundSsids[(page * SCREEN_MAX_LINES_IN_MENU)+i] 
+      + "   (" + foundSsidRssis[(page * SCREEN_MAX_LINES_IN_MENU) + i] + ")" ;
+    }
+  }
+  writeFoundSsids();
+}
+
+// show the list from the specified values in config_network.h
+void showListOfSsids() {
   debug_println("showListOfSsids()");
   startWaitForSelection = millis();
 
   clearOledArray(); 
-  setAppnameForOled(); 
+  setAppNameInOledText(); 
 
   if (maxSsids == 0) {
     writeBattery();
@@ -931,8 +949,8 @@ void showListOfSsids() {  // show the list from the specified values in config_n
   
   } else {
     debug_print(maxSsids);  debug_println(MSG_SSIDS_LISTED);
-    // clearOledArray(); 
-    // oledText[10] = MSG_SSIDS_LISTED;
+    clearOledArray(); 
+    oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SSIDS_LISTED;
 
     for (int i = 0; i < maxSsids; ++i) {
       debug_print(i+1); debug_print(": "); debug_println(ssids[i]);
@@ -982,7 +1000,7 @@ void selectSsid(int selection) {
 void connectSsid() {
   debug_println("Connecting to ssid...");
   clearOledArray(); 
-  setAppnameForOled();
+  setAppNameInOledText();
   writeBattery();
 
   double startTime = millis();
@@ -994,7 +1012,7 @@ void connectSsid() {
   if (selectedSsid.length()>0) {
     debug_print("Trying Network "); debug_println(cSsid);
     clearOledArray(); 
-    setAppnameForOled(); 
+    setAppNameInOledText(); 
     for (int i = 0; i < 3; ++i) {  // Try three times
       writeBattery();
       writeConnectingToSsid();
@@ -1269,7 +1287,7 @@ void connectWitServer() {
 
   debug_println("Connecting to the server...");
   clearOledArray(); 
-  setAppnameForOled(); 
+  setAppNameInOledText(); 
   writeBattery();
   writeConnectingToWitService();
   
@@ -1322,7 +1340,7 @@ void enterWitServer() {
   if (witServerIpAndPortChanged) { // don't refresh the screen if nothing nothing has changed
     debug_println("enterWitServer()");
     clearOledArray(); 
-    setAppnameForOled();
+    setAppNameInOledText();
     setMenuTextForOled(menu_select_wit_entry);
     writeEnterWitServer();
     witServerIpAndPortChanged = false;
@@ -2465,7 +2483,7 @@ void doKeyPress(char key, bool pressed) {
               } else {
                 page = 0;
               }
-              writeFoundSSids(""); 
+              showListOfFoundSSids();
             }
             break;
           case '*': // show in code list of SSIDs
@@ -2495,7 +2513,7 @@ void doKeyPress(char key, bool pressed) {
               } else {
                 page = 0;
               }
-              writeRoster(""); 
+              showRosterList(""); 
             }
             break;
           case '*':  // cancel
@@ -2524,7 +2542,7 @@ void doKeyPress(char key, bool pressed) {
                 page = 0;
               }
               resetMenuScrollingRefreshCounters();
-              writeTurnoutList("", (keypadUseType == KEYPAD_USE_SELECT_TURNOUTS_THROW) ? TurnoutThrow : TurnoutClose); 
+              showTurnoutList("", (keypadUseType == KEYPAD_USE_SELECT_TURNOUTS_THROW) ? TurnoutThrow : TurnoutClose); 
             }
             break;
           case '*':  // cancel
@@ -2552,7 +2570,7 @@ void doKeyPress(char key, bool pressed) {
                 page = 0;
               }
               resetMenuScrollingRefreshCounters();
-              writeRouteList(""); 
+              showRouteList(""); 
             }
             break;
           case '*':  // cancel
@@ -2979,7 +2997,7 @@ void doMenuCommand(char menuItem) {
           writeSpeed();
         } else {
           page = 0;
-          writeRoster("");
+          showRosterList("");
         }
         break;
       }
@@ -3016,7 +3034,7 @@ void doMenuCommand(char menuItem) {
           writeSpeed();
         } else {
           page = 0;
-          writeTurnoutList("", TurnoutThrow);
+          showTurnoutList("", TurnoutThrow);
         }
         break;
       }
@@ -3030,7 +3048,7 @@ void doMenuCommand(char menuItem) {
           writeSpeed();
         } else {
           page = 0;
-          writeTurnoutList("",TurnoutClose);
+          showTurnoutList("",TurnoutClose);
         }
         break;
       }
@@ -3044,7 +3062,7 @@ void doMenuCommand(char menuItem) {
           writeSpeed();
         } else {
           page = 0;
-          writeRouteList("");
+          showRouteList("");
         }
         break;
       }
@@ -3790,13 +3808,100 @@ void selectEditConsistList(int selection) {
   }
 }
 
+
+void showRosterList(String soFar) {
+  lastOledStringParameter = soFar;
+  keypadUseType = KEYPAD_USE_SELECT_ROSTER;
+  if (soFar == "") { // nothing entered yet
+    clearOledArray();
+    for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && ((page*SCREEN_MAX_LINES_IN_MENU)+i<rosterSize); i++) {
+      int index = rosterSortedIndex[(page*SCREEN_MAX_LINES_IN_MENU)+i];
+      if (rosterAddress[index] != 0) {
+        oledText[i] = String(i) + ": " + rosterName[index] + " (" + rosterAddress[index] + ")" ;
+      }
+    }
+    oledTextMenuOptions = "(" + String(page+1) +  ") " + menu_text[menu_roster];
+    writeRoster();
+  }
+}
+
+
+void showTurnoutList(String soFar, TurnoutAction action) {
+  lastOledScreen = last_oled_screen_turnout_list;
+  lastOledStringParameter = soFar;
+  lastOledTurnoutParameter = action;
+
+  if (action == TurnoutThrow) {
+    keypadUseType = KEYPAD_USE_SELECT_TURNOUTS_THROW;
+  } else {
+    keypadUseType = KEYPAD_USE_SELECT_TURNOUTS_CLOSE;
+  }
+  if (soFar == "") { // nothing entered yet
+    clearOledArray();
+    
+    if ( (!SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS) 
+    && (SCREEN_MAX_COLUMNS > 1) ) { // show 10 
+      for (int i=0; i<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU && i<turnoutListSize; i++) {
+        if (turnoutListUserName[(page*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU)+i].length()>0) {
+          oledText[i] = String(turnoutListIndex[i]) + ": " + turnoutListUserName[(page*10)+i];
+        }
+      }
+      oledTextMenuOptions = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
+      writeTurnoutList();
+
+    } else { // show 5
+      for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && i<turnoutListSize; i++) {
+        if (turnoutListUserName[(page*SCREEN_MAX_LINES_IN_MENU)+i].length()>0) {
+          oledText[i] = String(turnoutListIndex[i]) + ": " + turnoutListUserName[(page*5)+i];
+        }
+      }
+      oledTextMenuOptions = "(" + String(page+1) +  ") " + menu_text[menu_turnout_list];
+      writeTurnoutList();
+    }
+  }
+}
+
+void showRouteList(String soFar) {
+  lastOledScreen = last_oled_screen_route_list;
+  lastOledStringParameter = soFar;
+  keypadUseType = KEYPAD_USE_SELECT_ROUTES;
+  if (soFar == "") { // nothing entered yet
+    clearOledArray();
+
+    if ( (!SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS)
+    && (SCREEN_MAX_COLUMNS > 1) ) { // show two columns 
+      for (int i=0; i<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU && i<routeListSize; i++) {
+        if (routeListUserName[(page*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU)+i].length()>0) {
+          oledText[i] = String(routeListIndex[i]) + ": " + routeListUserName[(page*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU)+i];
+        }
+      }
+      oledTextMenuOptions =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
+      writeRouteList();
+
+    } else { // show only one column
+      for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && i<routeListSize; i++) {
+        if (routeListUserName[(page*SCREEN_MAX_LINES_IN_MENU)+i].length()>0) {
+          oledText[i] = String(routeListIndex[i]) + ": " + routeListUserName[(page*SCREEN_MAX_LINES_IN_MENU)+i];
+        }
+      }
+      oledTextMenuOptions =  "(" + String(page+1) +  ") " + menu_text[menu_route_list];
+      writeRouteList();
+    }
+  }
+}
+
 // *********************************************************************************
 //  oLED functions
 // *********************************************************************************
 
-void setAppnameForOled() {
+void setAppNameInOledText() {
+  setAppNameInOledText(false);
+}
+
+void setAppNameInOledText(bool showVersion) {
   oledText[SCREEN_LINE_APP_NAME] = appName; 
-  oledText[SCREEN_LINE_VERSION] = appVersion; 
+  if (showVersion)
+    oledText[SCREEN_LINE_VERSION] = appVersion; 
 }
 
 void receivingServerInfoOled(int index, int maxExpected) {
@@ -3833,12 +3938,12 @@ void setMenuTextForOled(int menuTextIndex) {
 }
 
 void refreshOled() {
-  debug_print("refreshOled(): ");
-  debug_println(lastOledScreen);
+  // debug_print("refreshOled(): ");
+  // debug_println(lastOledScreen);
 
   switch (lastOledScreen) {
     case last_oled_screen_ssids_found_list:
-      writeFoundSSids(lastOledStringParameter);
+      writeFoundSsids();
       break;
     case last_oled_screen_ssids_listed:
       writeListedSsids();
@@ -3862,10 +3967,10 @@ void refreshOled() {
       break;
 
     case last_oled_screen_turnout_list:
-      writeTurnoutList(lastOledStringParameter, lastOledTurnoutParameter);
+      writeTurnoutList();
       break;
     case last_oled_screen_route_list:
-      writeRouteList(lastOledStringParameter);
+      writeRouteList();
       break;
     case last_oled_screen_function_list:
       writeFunctionList(lastOledStringParameter);
@@ -3887,7 +3992,7 @@ void refreshOled() {
       writeDirectCommands();
       break;
     case last_oled_screen_roster:
-      writeRoster(lastOledStringParameter);
+      writeRoster();
       break;
   }
 }
@@ -3907,7 +4012,7 @@ void deepSleepStart() {
 
 void deepSleepStart(int shutdownReason) {
   clearOledArray(); 
-  setAppnameForOled();
+  setAppNameInOledText(false);
  
   int delayPeriod = 2000;
   if (shutdownReason==SLEEP_REASON_INACTIVITY) {

@@ -3,7 +3,7 @@
 
 void writeBrowsingForSsids();
 void writeNoFoundSsids();
-void writeFoundSSids(String soFar);
+void writeFoundSsids();
 void writeListedSsids();
 void writeConnectingToSsid();
 void writeConnectedToSsid();
@@ -23,9 +23,9 @@ void writeDisconnectWitServer();
 void writeAppStart();
 void writeReconnect();
 
-void writeRoster(String soFar);
-void writeTurnoutList(String soFar, TurnoutAction action);
-void writeRouteList(String soFar);
+void writeRoster();
+void writeTurnoutList();
+void writeRouteList();
 void writeFunctionList(String soFar);
 void writeEnterPassword();
 void writeMenu(String soFar, bool primeMenu);

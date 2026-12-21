@@ -122,6 +122,7 @@ void browseSsids(void);
 void selectSsidFromFound(int);
 void getSsidPasswordAndWitIpForFound(void);
 void enterSsidPassword(void);
+void showListOfFoundSsids(void);
 void showListOfSsids(void);
 void selectSsid(int);
 void connectSsid(void);
@@ -194,8 +195,13 @@ void nextThrottle(void);
 void reconnect(void);
 void setLastServerResponseTime(bool);
 
+void showRosterList(String);
 void selectRoster(int);
+
+void showTurnoutList(String, TurnoutAction);
 void selectTurnoutList(int, TurnoutAction);
+
+void showRouteList(String);
 void selectRouteList(int);
 void selectFunctionList(int);
 void selectEditConsistList(int);
@@ -208,7 +214,8 @@ int getDisplaySpeed(int multiThrottleIndex);
 //  oLED functions
 // *********************************************************************************
 
-void setAppnameForOled(void);
+void setAppNameInOledText(void);
+void setAppNameInOledText(bool);
 void receivingServerInfoOled(int, int);
 void setMenuTextForOled(int);
 void refreshOled();
@@ -217,7 +224,7 @@ void clearOledArray();
 
 // *********************************************************************************
 
-void deepSleepStart();
+void deepSleepStart(void);
 void deepSleepStart(int);
 
 // *********************************************************************************
