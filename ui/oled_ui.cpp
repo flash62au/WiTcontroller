@@ -353,6 +353,9 @@ void writeFunctionList(String soFar) {
 }
 
 void writeEnterPassword() {
+  lastOledScreen = last_oled_screen_enter_password;
+  menuIsShowing = true;
+  menuIsScrollingPossible = true;
   keypadUseType = KEYPAD_USE_ENTER_SSID_PASSWORD;
   encoderUseType = ENCODER_USE_SSID_PASSWORD;
   clearOledArray(); 
@@ -366,7 +369,7 @@ void writeEnterPassword() {
   oledText[SCREEN_LINE_QUESTION] = MSG_ENTER_PASSWORD;
   oledText[SCREEN_LINE_QUESTION_ENTRY] = tempSsidPasswordEntered;
   setMenuTextForOled(menu_enter_ssid_password);
-  writeArray(false, true);
+  writeArray(1, true, true, false, true, true);
 }
 
 void writeMenu(String soFar, bool primeMenu) {
@@ -804,7 +807,8 @@ void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool draw
 
     const char *cLine1 = line.c_str();
 
-    if ((isPassword) && (i==SCREEN_LINE_QUESTION_ENTRY)) u8g2.setFont(FONT_PASSWORD); 
+    if ( (isPassword) && (i==SCREEN_LINE_QUESTION_ENTRY)
+    && (SCREEN_USE_LARGE_FONT_FOR_PASSWORD) ) u8g2.setFont(FONT_PASSWORD); 
 
     if (oledTextInvert[i]) {
       u8g2.drawBox(x,y-8,xInc-2,10);
@@ -813,7 +817,8 @@ void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool draw
     u8g2.drawUTF8(x,y, cLine1);
     u8g2.setDrawColor(1);
 
-    if ((isPassword) && (i==SCREEN_LINE_QUESTION_ENTRY)) u8g2.setFont(FONT_DEFAULT);
+    if ( (isPassword) && (i==SCREEN_LINE_QUESTION_ENTRY) 
+    && (SCREEN_USE_LARGE_FONT_FOR_PASSWORD) ) u8g2.setFont(FONT_DEFAULT);
 
     y = y + 10;
     if ( ((_numberOfColumns == 2) && (i == SCREEN_MAX_LINES_IN_MENU-1)) 

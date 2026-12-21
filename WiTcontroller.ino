@@ -1540,7 +1540,7 @@ String ssidPreferenceOldKey(String ssid) {
   return "ssid_" + ssid;
 }
 
-boolean retrieveSsidAndPasswordPreference() {
+bool retrieveSsidAndPasswordPreference() {
   debug_println("retrieveSsidAndPasswordPreference()");
   boolean found = false;
   boolean foundOldFormat = false;

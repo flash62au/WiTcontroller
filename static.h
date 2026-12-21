@@ -178,6 +178,7 @@ const int last_oled_screen_ssids_listed    = 12;
 const int last_oled_screen_ssids_browsing  = 13;
 const int last_oled_screen_ssids_not_found = 14;
 const int last_oled_screen_ssids_connecting= 15;
+const int last_oled_screen_enter_password  = 16;
 
 typedef enum ShowBattery {
     NONE = 0,

@@ -32,6 +32,8 @@
    #define SCREEN_LINE_ENTRY_QUESTION 0
    #define SCREEN_LINE_ENTRY 5
 
+   #define SCREEN_USE_LARGE_FONT_FOR_PASSWORD true
+   
    // ------------------------------ //
    #define SCREEN_WIDTH 128
    #define SCREEN_HEIGHT 64
