@@ -184,7 +184,7 @@ N/A  1
      2    C2     C2                             
 N/A  3                                     
      4    C0     C0                             
-     5                                  AB0     
+     5                                  AB0 ^    
 N/A  6                                      
 N/A  7                                      
 N/A  8                                      
@@ -194,7 +194,7 @@ N/A 11
     12                        DT               
     13                        SW               
     14                        CLK               
-    15                                  AB1     
+    15                                  AB1 ^    
     16     R3     R3                             
     17     R2     R2                             
     18     R1     R1                             
@@ -221,6 +221,7 @@ N/A 38
 VN  39                                  AB10*     
 
 * Requires an external pullup resistor
+^ Default pins for the two buttons on the combined encoder+oLED boards
 ```
 
 </details>
@@ -269,7 +270,9 @@ My case was 3D Printed for me by peteGSX (See the [Thingiverse.](https://www.thi
 
 ---
 
-### Variations
+### Case Variations/Options
+
+Below are some of the many cases that have been designed by other people for the WiTcontroller.
 
 | | |
 | :--- | :---: |
