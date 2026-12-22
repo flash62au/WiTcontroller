@@ -345,8 +345,8 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
        * **Subsequently**  (Anytime after the first 'clone')
          * click *Fetch Origin* and any changes to the code will be bought down to you PC, but your `config_buttons.h` and `config_network.h` will not be touched.
     * Option - Download ***Not Recommended***
-       * Open *[https://github.com/flash62au/WiTcontroller](https://github.com/flash62au/WiTcontroller)*
-       * Click the green "Code" button and select download zip
+       * Open *[https://github.com/flash62au/WiTcontroller/releases](https://github.com/flash62au/WiTcontroller/releases)*
+       * Download the zip file from the latest release.
        * Extract the zip file to a local folder.  The default folder for the Arduino usually looks like `...<username>\Documents\Arduino\`. This is a good, but not essential, place to put it.
 
 3. Load the needed libraries to your PC.  

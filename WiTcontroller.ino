@@ -2324,7 +2324,8 @@ void doKeyPress(char key, bool pressed) {
                   writeSpeed();
                 }
               } else {
-                writeFunctionList(""); 
+                // writeFunctionList(""); 
+                showFunctionList(""); 
               }
             }
             break;
@@ -2597,7 +2598,8 @@ void doKeyPress(char key, bool pressed) {
               functionPage = 0;
             }
             resetMenuScrollingRefreshCounters();
-            writeFunctionList(""); 
+            // writeFunctionList(""); 
+            showFunctionList(""); 
             // } else {
             //   functionPage = 0;
             //   keypadUseType = KEYPAD_USE_OPERATION;
@@ -3139,7 +3141,8 @@ void doMenuCommand(char menuItem) {
           writeSpeed();
         } else {
           functionPage = 0;
-          writeFunctionList("");
+          // writeFunctionList("");
+          showFunctionList("");
         }
         break;
       }
@@ -3890,6 +3893,64 @@ void showRouteList(String soFar) {
   }
 }
 
+void showFunctionList(String soFar) {
+  lastOledScreen = last_oled_screen_function_list;
+  lastOledStringParameter = soFar;
+  
+  clearOledArray();
+  if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0 ) {
+    int k = 0;
+
+    if ( (!SHOW_LONGER_FUNCTION_LABELS) 
+    && (SCREEN_MAX_COLUMNS > 1) ) { // show two columns of functions
+
+      for (int i=0; i<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU; i++) {
+        k = (functionPage*SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU) + i;
+        if (k < MAX_FUNCTIONS) {
+          oledText[i] = String(i) + ": " 
+          + ( ((k<SCREEN_MAX_COUNT_IN_DOUBLE_COLUMN_MENU ) || (HIDE_FUNCTION_NUMBERS_WITH_LABELS))
+            ? functionLabels[currentThrottleIndex][k] 
+            : String(k) + "-" + functionLabels[currentThrottleIndex][k]) ;
+          
+          if (functionStates[currentThrottleIndex][k]) {
+            oledTextInvert[i] = true;
+          }
+        }
+      }
+      oledTextMenuOptions = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
+      writeFunctionList();
+
+    } else { // show one column of functions
+      
+      for (int i=0; i<SCREEN_MAX_LINES_IN_MENU; i++) {
+        k = (functionPage*SCREEN_MAX_LINES_IN_MENU) + i;
+        if (k < MAX_FUNCTIONS) {
+          oledText[i] = String(i) + ": " 
+          + ( ((k<SCREEN_MAX_LINES_IN_MENU ) || (HIDE_FUNCTION_NUMBERS_WITH_LABELS)) 
+            ? "" 
+            : String(k) + "-" ) 
+          + functionLabels[currentThrottleIndex][k] ;
+            
+          if (functionStates[currentThrottleIndex][k]) {
+            oledTextInvert[i] = true;
+          }
+        }
+      }
+      oledTextMenuOptions = "(" + String(functionPage) +  ") " + menu_text[menu_function_list];
+      writeFunctionList();
+    }
+
+  } else {
+    oledText[SCREEN_LINE_TITLE] = MSG_NO_FUNCTIONS;
+    oledText[SCREEN_LINE_STATUS] = MSG_THROTTLE_NUMBER + String(currentThrottleIndex+1);
+    oledText[SCREEN_LINE_SUB_STATUS] = MSG_NO_LOCO_SELECTED;
+    setMenuTextForOled(menu_cancel);
+    writeFunctionList();
+  }
+}
+
+
+
 // *********************************************************************************
 //  oLED functions
 // *********************************************************************************
@@ -3973,7 +4034,8 @@ void refreshOled() {
       writeRouteList();
       break;
     case last_oled_screen_function_list:
-      writeFunctionList(lastOledStringParameter);
+      // writeFunctionList(lastOledStringParameter);
+      writeFunctionList();
       break;
 
     case last_oled_screen_menu:

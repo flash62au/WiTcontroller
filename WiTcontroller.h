@@ -203,7 +203,10 @@ void selectTurnoutList(int, TurnoutAction);
 
 void showRouteList(String);
 void selectRouteList(int);
+
+void showFunctionList(String);
 void selectFunctionList(int);
+
 void selectEditConsistList(int);
 
 String getDisplayLocoString(int multiThrottleIndex, int index);
