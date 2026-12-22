@@ -2324,7 +2324,6 @@ void doKeyPress(char key, bool pressed) {
                   writeSpeed();
                 }
               } else {
-                // writeFunctionList(""); 
                 showFunctionList(""); 
               }
             }
@@ -2598,7 +2597,6 @@ void doKeyPress(char key, bool pressed) {
               functionPage = 0;
             }
             resetMenuScrollingRefreshCounters();
-            // writeFunctionList(""); 
             showFunctionList(""); 
             // } else {
             //   functionPage = 0;
@@ -3141,7 +3139,6 @@ void doMenuCommand(char menuItem) {
           writeSpeed();
         } else {
           functionPage = 0;
-          // writeFunctionList("");
           showFunctionList("");
         }
         break;
@@ -4034,7 +4031,6 @@ void refreshOled() {
       writeRouteList();
       break;
     case last_oled_screen_function_list:
-      // writeFunctionList(lastOledStringParameter);
       writeFunctionList();
       break;
 

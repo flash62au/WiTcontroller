@@ -26,7 +26,6 @@ void writeReconnect();
 void writeRoster();
 void writeTurnoutList();
 void writeRouteList();
-// void writeFunctionList(String soFar);
 void writeFunctionList();
 void writeEnterPassword();
 void writeMenu(String soFar, bool primeMenu);
