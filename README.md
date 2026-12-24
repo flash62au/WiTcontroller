@@ -409,7 +409,7 @@ You will need to use a *File Manger* type of app on the PC to do this.
     See the [Languages / localisation](#languages-and-localisation) section below.
 
 9. Upload the sketch.  
-    * Select the board type as ``WEMOS LOLIN32 Lite`` in the *Arduino IDE*, `lolin32_lite` environemtn in VSC.
+    * Select the board type as ``WEMOS LOLIN32 Lite`` in the *Arduino IDE*, or `lolin32_lite` environment in VSC.
     * Connect the board via USB and select the appropriate port in the *Arduino IDE*.
     * Click ``Upload`` **-->**
 
@@ -621,6 +621,7 @@ e.g. `129.168.1.4:2560` would be entered as `19816800100402560`
 *Throttle Screen - with locos selected on throttle 1 and throttle 2*<br />
 ![Throttle Screen](images/screenshots/throttle.jpg)
 
+128x64 (default layout)
 ```console
 TT LLLL LLLL LLLL               BBBBB
 TT ----------------------------------
@@ -631,6 +632,25 @@ G             SSSSS
 M             SSSSS              llll
 P  h                          d sss d
 -------------------------------------
+mmmmmmmmm
+```
+
+64x128
+```console
+TT LLLL LLLL LLLL
+TT ----------------
+f f f f f f f f f f
+f f f f f f f f f f
+       SSSSS
+       SSSSS
+       SSSSS
+       SSSSS
+       DDDDD
+       DDDDD
+G              1111   
+M           d sss d
+P  h          BBBBB
+-------------------
 mmmmmmmmm
 ```
 
