@@ -941,10 +941,9 @@ The following example is for 5 additional buttons, one of which requires the ext
 
 > *NOTE*
 > * The last **entry** in each array does not have the comma `,` after it.  
-> * The last **line** of each array does not have the backslash `\` after it. The backslash is a line continuation marker. i.e. It tells the compiler the treat the next line as a continuation if this line.  It must be the last character on the line.
+> * The last **line** of each array does not have the backslash `\` after it. <br/> The backslash is a line continuation marker. i.e. It tells the compiler the treat the *next* line as a continuation of the *current* line.  It must be the last character on the line.
 
-
-Which is exactly the same as the old style...
+Which is exactly the same as if each array was defined on a single line...
 
 ```c++
 #define USE_NEW_ADDITIONAL_BUTTONS_FORMAT true
