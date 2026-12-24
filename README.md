@@ -120,7 +120,7 @@ While the basic form is simple, the design is flexible and you can add several a
 > [!CAUTION]
 > *I have found that some batteries come with the positive and negative leads the other way around to the terminals on the ESP32.* **Check they are correct before plugging it in!** <br/> <br/> The polarity of the battery is easy to swap, by getting a knife blade under the small tabs on the plastic connector and pulling each male socket out. Take extreme care. **DO NOT SHORT THE TERMINALS.**
 
-6. **A Case to put it in**. Links to a few different designs are below, but any box will do. My case was 3d printed for me (see below).
+6. **A Case to put it in**. [Links to a few different designs](#case-variationsoptions) are below, but any box will do. My case was 3d printed for me ([see below](#case)).
 
 7. **A Knob** ([Example](https://www.jaycar.com.au/35mm-knob-matching-equipment-style/p/HK7766?pos=7&queryId=cbd19e2486968bca41273cc2dbce54a4&sort=relevance))
 
@@ -304,9 +304,9 @@ And for a very different take on what is possible by extending the design, have 
 
 ## Loading the code
 
-The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
+The instructions below are for using the **Arduino IDE** or **Visual Studio Code (VSC)**, plus **GitHub Desktop**.
 
-**Visual Studio Code (VSC)** can be used instead of the Arduino IDE, and is actually my preferred IDE. Contact me if you need assistance with VSC.
+**Visual Studio Code (VSC)** can be used instead of the Arduino IDE, and is actually my preferred IDE, but is a bit tricker to set up. Contact me if you need assistance with VSC.
 
 1. Choice of IDE
 
@@ -321,7 +321,7 @@ The instructions below are for using the **Arduino IDE** and **GitHub Desktop**.
             * Enter the following into the 'Additional Board Manager URLs' field:  [https://dl.espressif.com/dl/package_esp32_index.json](https://dl.espressif.com/dl/package_esp32_index.json)
         * Then Use the *Boards Manager* in the *Arduino IDE* to install the esp32 board support
             * *Tools* > *Board* > *Boards Manager*
-            * Search for "esp32" by Expressive Systems.  Install version 3.2.0 or later. Version 3.3.0 is recommended.  (Later versions work, but go back to this 3.2.0 if you have problems.) (Eralier versions work, but 3.2.0 or later is required if you want to use 2.4gHz WiFi channels greater than 10. See notes below. )
+            * Search for "esp32" by Expressive Systems.  Install version 3.2.0 or later. Version 3.3.0 is recommended.  (Later versions work, but go back to this 3.2.0 if you have problems.) (Earlier versions work, but 3.2.0 or later is required if you want to use 2.4gHz WiFi channels greater than 10. See notes below. )
 
     or
 
@@ -384,11 +384,11 @@ You will need to use a *File Manger* type of app on the PC to do this.
       Alternately, you can use the experimental [button configuration generator page](https://flash62au.github.io/WiTcontroller/config_buttons_generator.html) to create the ``config_buttons.h`` for you.  
       And the experimental [network configuration generator page](https://flash62au.github.io/WiTcontroller/config_network_generator.html) to create the ``config_network.h`` for you.  
       Note:  
-      These new files are not included in the download, so that you can personalise your configuration without fear that your configurations will be overridden if you update (download again) the WiTcontoller code.
+      These new files are not included in the download, so that you can personalise your configuration without fear that your configurations will be overridden if you update (download again) the WiTcontroller code.
 
 6. Open the folder
 
-    a. If using the Arduino IDE, Open the Arduino IDE and **THEN** find and open the ``WiTcontoller.ino`` **file**.  
+    a. If using the Arduino IDE, Open the Arduino IDE and **THEN** find and open the ``WiTcontroller.ino`` **file**.  
     Note:  
     *If you open the file **from** the IDE*, rather then opening it from a File Manager, will automatically open *all the files in the WiTcontroller folder* in the IDE.
 
@@ -396,7 +396,7 @@ You will need to use a *File Manger* type of app on the PC to do this.
 
     or
 
-    b. If using Visual Studio Code,  Open VSC and **THEN** find and open the ``WiTcontoller`` **folder**, not the WiTcontoller.ino.
+    b. If using Visual Studio Code,  Open VSC and **THEN** find and open the ``WiTcontroller`` **folder**, not the WiTcontroller.ino.
 
 7. Edit your personal ``config_network.h`` file.
     * Edit it to include the network SSIDs you want to use.  (Not essential, but entering passwords via the encoder is tedious.)
@@ -404,13 +404,22 @@ You will need to use a *File Manger* type of app on the PC to do this.
 8. Edit your personal ``config_buttons.h`` file.
     * Optionally, edit this to change the mapping of the keypad buttons to specific functions.
     * Optionally, edit this to configure the additional buttons (if you have included them) to specific functions.
-    * Optionally, edit this to change if you want the function buttons to display when you press #, instead of the default of showing the Key Definitions
+    * Optionally, edit this to change if you want the Key Definitions to display when you press `#`, instead of the default of showing the function buttons labels.
     * Optionally, change the language/localisation.  
     See the [Languages / localisation](#languages-and-localisation) section below.
+    * etc.   <br/><br/>
+    See [Options and Extras](/#options-and-extras) below.
 
-9. Upload the sketch.  
-    * Select the board type as ``WEMOS LOLIN32 Lite`` in the *Arduino IDE*, or `lolin32_lite` environment in VSC.
-    * Connect the board via USB and select the appropriate port in the *Arduino IDE*.
+9. ***Select the board type***
+    a. If using the Arduino IDE, select ``WEMOS LOLIN32 Lite``
+
+    or
+
+    b. If using Visual Studio Code, select the  `lolin32_lite` 'environment'.
+
+10. Connect the board via USB and ***select the appropriate port*** in the *Arduino IDE* or **VSC**.
+
+11. Upload the sketch.  
     * Click ``Upload`` **-->**
 
 ### Version Notes
@@ -621,7 +630,8 @@ e.g. `129.168.1.4:2560` would be entered as `19816800100402560`
 *Throttle Screen - with locos selected on throttle 1 and throttle 2*<br />
 ![Throttle Screen](images/screenshots/throttle.jpg)
 
-128x64 (default layout)
+#### 128x64 (default layout)
+
 ```console
 TT LLLL LLLL LLLL               BBBBB
 TT ----------------------------------
@@ -635,7 +645,8 @@ P  h                          d sss d
 mmmmmmmmm
 ```
 
-64x128
+#### 64x128 (optional layout)
+
 ```console
 TT LLLL LLLL LLLL
 TT ----------------
@@ -760,6 +771,17 @@ Note: you need to edit ``config_buttons.h`` to alter these assignments   (copy `
 
 ## Options and Extras
 
+* [Rotary Encoder Options](https://flash62au.github.io/WiTcontroller/#rotary-encoder-sensitivity)
+* [Optional Extra Buttons](#optional-additional-buttons)
+* [oLED Display Options](#optional-use-of-different-oled-displays)
+* [Optional Potentiometer](#optional-use-of-a-potentiometer-pot-instead-of-the-encoder-for-the-throttle)
+* [Optional Battery Charge Level](#optional-use-of-a-voltage-divider-to-show-the-battery-charge-level)
+* [Optional Actions at Start Up](#optional-startup-commands)
+* [Optional Guest Mode](#optional-guest-mode)
+* [User Defined Commands and Menus](#additionaloptional-user-defined-commands)
+* [WiFi Options](#automatic-connection-to-a-wifi-network)
+* [Languages and Localisation](#languages-and-localisation)
+
 ### Rotary Encoder 'sensitivity'
 
 If you find that moving the encoder very slightly flicks the speed or the selected option back and forward, try adjusting this define by uncommenting (removing the ``//``) following line in your ``config_buttons.h`` and changing the value. (Decrease the value to make it less sensitive. Increase the value to make it more.)
@@ -796,6 +818,20 @@ By default, when the loco is reversed, to increase the speed of the loco you nee
 If you wish to increase speed by rotating the encoder in the opposite direction when the direction is reversed you can add the following define.  Uncomment (remove the ``//``) following line in your ``config_buttons.h``.
 
 ``#define ENCODER_INVERT_ROTATION_WHEN_REVERSED                     true``
+
+<hr style="height: 1px;">
+
+### Optional use of a EC11 rotary encoder (with no physical resistor pullups) in place of the KY040 encoder module
+
+Internal GPIO pullups required if the hardware build utilises a bare EC11 rotary encoder in place of a KY040 encoder module. (The encoder module has physical pullups fitted)
+
+``#define EC11_PULLUPS_REQUIRED         true``
+
+If the ``EC11_PULLUPS_REQUIRED`` is set to ``false`` a KY040 module used in hardware build OR bare EC11 used but with physical pullup resistors.
+
+If the ``EC11_PULLUPS_REQUIRED`` is set to ``true`` an EC11 used for hardware build WITHOUT any physical pullups, GPIO pullups will ne enabled in main.
+
+The default is ``false``.
 
 <hr style="height: 1px;">
 
@@ -864,7 +900,7 @@ This has the general form ``NEW_ADDITIONAL_BUTTON_TYPE{val0, val1, .. val10, up-
 
 See additional information in [config_button_example.h](config_buttons_example.h).
 
-<details>
+<details markdown="1">
 
 <summary>Example - Click to expand</summary>
 
@@ -903,7 +939,12 @@ The following example is for 5 additional buttons, one of which requires the ext
                         }
 ```
 
-Which is exactly the same as...
+> *NOTE*
+> * The last **entry** in each array does not have the comma `,` after it.  
+> * The last **line** of each array does not have the backslash `\` after it. The backslash is a line continuation marker. i.e. It tells the compiler the treat the next line as a continuation if this line.  It must be the last character on the line.
+
+
+Which is exactly the same as the old style...
 
 ```c++
 #define USE_NEW_ADDITIONAL_BUTTONS_FORMAT true
@@ -920,20 +961,6 @@ Which is exactly the same as...
 > * The last value in each list *must not* have a comma (,) after it.  The other values *must* have the comma (,) after.
 
 </details>
-
-<hr style="height: 1px;">
-
-### Optional use of a EC11 rotary encoder (with no physical resistor pullups) in place of the KY040 encoder module
-
-Internal GPIO pullups required if the hardware build utilises a bare EC11 rotary encoder in place of a KY040 encoder module. (The encoder module has physical pullups fitted)
-
-``#define EC11_PULLUPS_REQUIRED         true``
-
-If the ``EC11_PULLUPS_REQUIRED`` is set to ``false`` a KY040 module used in hardware build OR bare EC11 used but with physical pullup resistors.
-
-If the ``EC11_PULLUPS_REQUIRED`` is set to ``true`` an EC11 used for hardware build WITHOUT any physical pullups, GPIO pullups will ne enabled in main.
-
-The default is ``false``.
 
 <hr style="height: 1px;">
 
@@ -1363,8 +1390,9 @@ The most recent versions of **WiTcontroller** have split out the code that actua
 
 I can be contacted by:
 
-a) Via email  ``akersp62 @ gmail.com``   *(remove the spaces)*
+* On the 'wifi-throttle' Channel on the **DCC-EX Discord** server https://discord.gg/8ghsjsBup8.  My handle is ``flash62au (Peter A)`` ***(Prefered)***  
+Discord is the best option for help/supprt as we can communicate in real-time.
 
-b) On the 'wifi-throttle' Channel on the **DCC-EX Discord** server https://discord.gg/8ghsjsBup8.  My handle is ``flash62au (Peter A)``
+* Via email  ``akersp62 @ gmail.com``   *(remove the spaces)*
 
-c) By creating an 'Issue' here on GitHub.  (Not recommended, but I will respond.)
+* By creating an 'Issue' here on GitHub.  (Not recommended, but I will respond.)
