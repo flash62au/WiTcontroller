@@ -250,7 +250,12 @@
 // Uncomment and/or correct one (only) of the #define lines below if you need to override.
 // The default .9 inch oLED display settings.
 //
-// Please select a constructor line for below depending on your display.
+// Please select a constructor line for below depending on your display hardware.
+
+// IMPORTANT! 
+// The constructor needed depends on the hardware that the manufacturer used in the oLED, 
+// not the size of the oLED. As a result it can sometimes be a bit of guess work as to which 
+// constructor you should use. Try one, and if you see and graphical glitches, try a different one.
 
 // U8g2 Constructor List (Frame Buffer)
 // The complete list is available here: https://github.com/olikraus/u8g2/wiki/u8g2setupcpp
@@ -264,9 +269,11 @@
 
 // #define OLED_TYPE U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);
 
-// This one works with a 2.42 inch SSD1309 based oLED
+// This one works with some 2.42 inch SSD1309 based oLEDs
+// (Note that some 2.42 inch oLEDs seem to work better with the default .9 inch constructor.)
 
 // #define OLED_TYPE U8G2_SSD1309_128X64_NONAME2_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);
+
 
 // Rotation Reference
 // • U8G2_R0: No rotation (Landscape)

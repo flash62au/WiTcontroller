@@ -16,7 +16,7 @@ A WiTcontroller is a simple DIY, handheld controller that talks to a WiThrottle 
 
 There are a number of excellent DIY DCC controllers available, but most require a lot of components and a lot of soldering.  I wanted to create the simplest possible controller so that it would be as easy (as possible) to make one.
 
-In its basic form, the WiTcontroller uses only four components plus a battery. (With the combined oLED and rotary encode boards you can reduce that to three components.) You can even put it together without soldering, though I don't recommend that for long term use.
+In its basic form, the WiTcontroller uses only four components plus a battery. (With the combined oLED and rotary encoder boards you can reduce that to three components.) You can even put it together without soldering, though I don't recommend that for long term use.
 
 While the basic form is simple, the design is flexible and you can add several additional components if you wish.
 
@@ -106,8 +106,8 @@ While the basic form is simple, the design is flexible and you can add several a
 
     Notes:
 
-    * *The code for the one of the common 1.3" displays is also included (see below).*
-    * *Some OLED displays up to 2.4 inch will also work (see below)*
+    * *The code for the one of the common 1.3" displays is also included ([see below](#optional-use-of-different-oled-displays)).*
+    * *Some OLED displays up to 2.4 inch will also work ([see below](#optional-use-of-different-oled-displays))*
 
     **Optional** The boards that combine an oLED with a rotary encoder can be used instead of the two individual components. ([Example](https://www.temu.com/au/0-96-1-3-inch-oled-display-driver-module--with-ec11-rotary--module-iic-interface-g-605791377543962.html?_oak_mp_inf=EJqm997s3okBGiA0MDQ2YmZmYzkxYWM0ZTA4OTBiZTk5ZmE1NWVlY2E3YSCJgM35mjQ%3D&top_gallery_url=https%3A%2F%2Fimg.kwcdn.com%2Fproduct%2Ffancy%2Ff06379d1-0b45-45a8-9264-10699608a2d5.jpg&spec_gallery_id=605791377543962&refer_page_sn=10009&freesia_scene=2&_oak_freesia_scene=2&_oak_rec_ext_1=NTYw&search_key=OLED%20Display%20Module%20With%20encoder&refer_page_el_sn=200049&ab_scene=1&refer_page_name=search_result&refer_page_id=10009_1793940410469_t5yf76ln96&_x_sessn_id=y3lai9j7l9))
 
@@ -967,11 +967,13 @@ Which is exactly the same as if each array was defined on a single line...
 
 WitController will support any OLED display with a resolution of 128x64 that is supported by the U8g2 library.  This include displays up to 2.4 inch.
 
-The complete list is available here: [https://github.com/olikraus/u8g2/wiki/u8g2setupcpp](https://github.com/olikraus/u8g2/wiki/u8g2setupcpp)
+The complete list of constructors is available here: [https://github.com/olikraus/u8g2/wiki/u8g2setupcpp](https://github.com/olikraus/u8g2/wiki/u8g2setupcpp)
 
-The ``OLED_TYPE`` define will need to be updated to whatever display you have
+The ``OLED_TYPE`` define will need to be updated to the correct constructor for whatever display you have.
 
- This is one of the common .9 inch OLED displays (and also for a common 2.4 inch) and is included by default
+[!IMPORTANT] The constructor needed depends on the hardware that the manufacturer used in the oLED, not the size of the oLED.  As a result it can sometimes be a bit of guess work as to which constructor you should use.  Try one, and if you see and graphical glitches, try a different one.
+
+This is one of the common .9 inch OLED displays (and also for a common 2.4 inch) and is included by default
 
 ``#define OLED_TYPE U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);``
 
@@ -979,9 +981,11 @@ This is one of the common 1.3 inch OLED displays
 
 ``#define OLED_TYPE U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);``
 
-This one works with a 2.42 inch SSD1309 based oLED
+This one works with some 2.42 inch SSD1309 based oLED.
 
 ``#define OLED_TYPE U8G2_SSD1309_128X64_NONAME2_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);``
+
+(Note that some 2.42 inch oLEDs seem to work better with the default .9 inch constructor.)
 
 See [config_buttons_example.h](config_buttons_example.h) for more information.
 
@@ -1002,7 +1006,7 @@ Support for a 90 degree rotated 128x64 display is available (i.e. 64x128)
 To use it, select an appropriate rotated u8g2 display constructor above and add/uncomment the following line  
 ``#define SCREEN_SIZE SCREEN_64_128``
 
-This is useful for the boards that combine an oLED, Rotary Encoder and two buttons.
+This can be useful for the boards that combine an oLED, Rotary Encoder and two buttons, so that the encoder is in the middle of the physical enclosure/case.
 
 <br/>
 
@@ -1375,7 +1379,9 @@ If you plan to modify the code to make you own version, it is recommended that y
 
 [Instructions on how to do so are here](forking.md).
 
-The most recent versions of **WiTcontroller** have split out the code that actually writes to the screen. This is to 'hopefully' make it easier to add support for differnt types and sizes of screens.  The primary requirements are to set the defines `TARGET_UI` and `SCREEN_SIZE`. Then to create the appropriate `ui/ui...h` and `ui/ui...cpp` files to implement the `write..()` methods, and to create an approapriate screen definiton `.h` file (see the `screen-profiles` folder for examples.
+The most recent versions of **WiTcontroller** (v1.125+) have split out the code that actually writes to the screen. This is to 'hopefully' make it easier to add support for different types and sizes of screens.  The primary requirements are to set the defines `TARGET_UI` and `SCREEN_SIZE`. Then to create the appropriate `src/ui/ui...h` and `src/ui/ui...cpp` files to implement the `write..()` methods, and to create an appropriate screen definiton `.h` file (see the `screen-profiles` folder for examples).
+
+Note: This is currently still a work in progress.
 
 <hr style="border: none; height: 4px; background-color: #007bff; border-radius: 2px;">
 
