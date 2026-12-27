@@ -1442,7 +1442,7 @@ const char ssidPasswordBlankChar = 164;
 
 #ifndef TARGET_UI
   #define TARGET_UI TARGET_UI_OLED
-  #define TARGET_UI_FILE "ui/oled_ui.h"
+  #define TARGET_UI_FILE "src/ui/oled_ui.h"
 #endif
 
 // ***************************************************

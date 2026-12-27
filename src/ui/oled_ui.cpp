@@ -5,9 +5,9 @@
 #include <U8g2lib.h>
 
 #include "oled_ui.h"
-#include "../WiTcontroller.h"
-#include "../config_buttons.h"
-#include "../static.h"
+#include "../../WiTcontroller.h"
+#include "../../config_buttons.h"
+#include "../../static.h"
 
 extern U8G2 u8g2;
 

@@ -37,7 +37,7 @@
 #include "static.h"
 #include "actions.h"
 #include "WiTcontroller.h"
-#include TARGET_UI_FILE
+#include "src/ui/oled_ui.h"
 
 int debugLevel = DEBUG_LEVEL;
 
