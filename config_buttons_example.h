@@ -255,7 +255,8 @@
 // IMPORTANT! 
 // The constructor needed depends on the hardware that the manufacturer used in the oLED, 
 // not the size of the oLED. As a result it can sometimes be a bit of guess work as to which 
-// constructor you should use. Try one, and if you see and graphical glitches, try a different one.
+// constructor you should use. 
+// Try one, and if you see any graphical glitches, try a different one.
 
 // U8g2 Constructor List (Frame Buffer)
 // The complete list is available here: https://github.com/olikraus/u8g2/wiki/u8g2setupcpp
