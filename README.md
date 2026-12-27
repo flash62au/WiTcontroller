@@ -91,7 +91,7 @@ While the basic form is simple, the design is flexible and you can add several a
 
     Notes:
 
-    * Alternately a 4x4 keypad can also be used (see optional components below)
+    * Alternately a 4x4 keypad can also be used ([see optional components below](#optional-use-of-4x4-keypad))
     * Different keypad manufacturers may arrange the pins on the base of the keypad differently.*** See notes in the [Default Pins for the keypads](#default-pins-for-the-keypads) section below.
 
 3. **KY-040 Rotary Encoder Module** ([Example](https://www.aliexpress.com/item/1005003946689694.html?albagn=888888&&src=google&albch=search&acnt=479-062-3723&isdl=y&aff_short_key=UneMJZVf&albcp=21520181724&albag=168529973707&slnk=&trgt=dsa-1464330247393&plac=&crea=707854323770&netw=g&device=c&mtctp=&memo1=&albbt=Google_7_search&aff_platform=google&gad_source=1&gclid=Cj0KCQjwiOy1BhDCARIsADGvQnBPdlEVLYbYnLoOnN1p2bdjte0jYmInrgFD0WG16aF3GZtvrWTb6o0aAo8VEALw_wcB&gclsrc=aw.ds))
@@ -118,7 +118,7 @@ While the basic form is simple, the design is flexible and you can add several a
     * Any capacity battery will work. A 400mAh will give about 6 hours of run time.*
 
 > [!CAUTION]
-> *I have found that some batteries come with the positive and negative leads the other way around to the terminals on the ESP32.* **Check they are correct before plugging it in!** <br/> <br/> The polarity of the battery is easy to swap, by getting a knife blade under the small tabs on the plastic connector and pulling each male socket out. Take extreme care. **DO NOT SHORT THE TERMINALS.**
+> *I have found that some batteries come with the positive and negative leads the other way around to the terminals on the ESP32.* **Check they are correct before plugging it in!** <br/> <br/> The polarity of the battery is easy to swap, by getting a knife blade under the small tabs on the plastic connector and pulling each female socket out. Take extreme care. **DO NOT SHORT THE TERMINALS.**
 
 6. **A Case to put it in**. [Links to a few different designs](#case-variationsoptions) are below, but any box will do. My case was 3d printed for me ([see below](#case)).
 
@@ -130,7 +130,7 @@ While the basic form is simple, the design is flexible and you can add several a
 
 9. *Optional:* **A power switch**. Push button or toggle. <br/> The battery in WiTcontroller will last a week or two in deep sleep, but you may wish to add a power switch on the positive feed of the battery if you expect to leave it unused for long periods.
 
-10. *Optional:* You can use a **4x4 keypad** instead of the 3x4 keypad. <br/> Note: You will need to make a small configuration change in ``config_buttons.h`` for this to work correctly.
+10. *Optional:* You can use a **4x4 keypad** instead of the 3x4 keypad. <br/> Note: You will need to make a [small configuration change](#optional-use-of-4x4-keypad) in ``config_buttons.h`` for this to work correctly.
 
 11. *Optional:* Up to eleven (11) additional **push buttons** can be added directly to the ESP32, each with their own independent commands. ([Example](https://www.jaycar.com.au/red-miniature-pushbutton-spst-momentary-action-125v-1a-rating/p/SP0710))
 
@@ -775,6 +775,7 @@ Note: you need to edit ``config_buttons.h`` to alter these assignments   (copy `
 * [Optional Extra Buttons](#optional-additional-buttons)
 * [oLED Display Options](#optional-use-of-different-oled-displays)
 * [Optional Potentiometer](#optional-use-of-a-potentiometer-pot-instead-of-the-encoder-for-the-throttle)
+* [Optional 4x4 keypad](#optional-use-of-4x4-keypad)
 * [Optional Battery Charge Level](#optional-use-of-a-voltage-divider-to-show-the-battery-charge-level)
 * [Optional Actions at Start Up](#optional-startup-commands)
 * [Optional Guest Mode](#optional-guest-mode)
@@ -1044,7 +1045,23 @@ If you want a linear speed instead of notches:
 
 * You must define the values the pot will send at at zero throw and full throw in the first and last of the 8 values in ``THROTTLE_POT_NOTCH_VALUES``.  The other values will be ignored but you still need to include 8 values.  (They can be zero.)  Note that you should avoid the value zero (0) for notch zero.  Use at least 1 instead.
 
-Sumner Patterson has developed an app to help find the appropriate pot values for the ``THROTTLE_POT_NOTCH_VALUES``.
+Sumner Patterson has developed an app to help find the appropriate pot values for the ``THROTTLE_POT_NOTCH_VALUES``.  Contact me for me details.
+
+<hr style="height: 1px;">
+
+### Optional use of 4x4 keypad
+
+By default the code assumes you have a 3x4 keypad. You can use a 4x4 keypad by uncommenting the following defines in `config_buttons.h` and, if needed, altering the pins used.
+
+```cpp
+#define ROW_NUM     4
+#define COLUMN_NUM  4
+#define KEYPAD_KEYS {'1', '2', '3', 'A'},  {'4', '5', '6', 'B'},  {'7', '8', '9', 'C'},  {'*', '0', '#', 'D'}
+#define KEYPAD_ROW_PINS    {19, 18, 17, 16}
+#define KEYPAD_COLUMN_PINS {4, 0, 2, 33}
+```
+
+As the 4x4 keypad uses two additional pins, you lose the optional use of two of the additional (optional) buttons, however you gain 4 keys that you can assign commands to.
 
 <hr style="height: 1px;">
 
