@@ -971,9 +971,9 @@ The complete list of constructors is available here: [https://github.com/olikrau
 
 The ``OLED_TYPE`` define will need to be updated to the correct constructor for whatever display you have.
 
-[!IMPORTANT]
-
-  The constructor needed depends on the hardware that the manufacturer used in the oLED, not the size of the oLED.  As a result it can sometimes be a bit of guess work as to which constructor you should use.  Try one, and if you see and graphical glitches, try a different one.
+> [!IMPORTANT]
+> The constructor needed depends on the hardware that the manufacturer used in the oLED, not the size of the oLED. As a result it can sometimes be a bit of guess work as to which constructor you should use.  
+Try one, and if you see and graphical glitches, try a different one.
 
 This is one of the common .9 inch OLED displays (and also for a common 2.4 inch) and is included by default
 
