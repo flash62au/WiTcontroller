@@ -9,12 +9,22 @@
 
 ## Versions
 
-### V1.125 (2026-12-17)
+### V1.126 (2026-12-28)
+
+- Needed to rethink how the include for the ...ui.cpp files would work due to a limitation on how the Arduino IDE deals with includes that reference defined values.  
+The new `TARGET_UI_FILE` define will now only work if you are using VSC.  
+For the Arduino IDE it is hard coded to use 'src/ui/oled_ui.cpp'.
+- Moved the ...ui.cpp and screen-profile/... .h files under the 'src' folder.
+- Bug fix for the Function list not being able to go to the next page.
+
+This is not completely ready, so it is available, but I will not do a release yet.
+
+### V1.125 (2026-12-17 - 28)
 
 - Rework of the way the menu options line is stored and written. Separated from the oledText array.
 - Added the concept of screen profiles.  Only two available for the moment: `SCREEN_128_64` and `SCREEN_64_128`.  Defaults to `SCREEN_128_64`.  
   Use `#define SCREEN_SIZE SCREEN_64_128`  
-  This is not completely ready, so it is available, but I will not do a release yet.
+  This was not completely ready, so did not do a release.
 - Separated the oLED UI code into a new file to make it easier to support different screen types in the future.  Modified so that the ui specific .cpp file is required to implement all the write...() methods.
 - AI rewrite of the mDNS search to make it non-blocking.
 

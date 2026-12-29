@@ -1,4 +1,4 @@
-const String appVersion = "v1.125";
+const String appVersion = "v1.126";
 #ifndef CUSTOM_APPNAME
    const String appName = "WiTcontroller";
 #else

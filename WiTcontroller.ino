@@ -37,7 +37,13 @@
 #include "static.h"
 #include "actions.h"
 #include "WiTcontroller.h"
-#include "src/ui/oled_ui.h"
+#ifdef PLATFORMIO
+  // Code compiled by VS Code / PlatformIO
+  #include TARGET_UI_FILE
+#else
+  // Code compiled by the Arduino IDE
+  #include "src/ui/oled_ui.h"
+#endif
 
 int debugLevel = DEBUG_LEVEL;
 
@@ -3325,7 +3331,8 @@ void toggleLocoFacing(int multiThrottleIndex, String loco) {
     if (wiThrottleProtocol.getLocomotiveAtPosition(multiThrottleIndexChar, i).equals(loco)) {
       Direction currentDirection = wiThrottleProtocol.getDirection(multiThrottleIndexChar, loco);
       debug_print("toggleLocoFacing(): loco: ");  debug_print(loco);  debug_print(" current direction: "); debug_println(currentDirection);
-      if (wiThrottleProtocol.getDirection(multiThrottleIndexChar, loco) == Forward) {
+      // if (wiThrottleProtocol.getDirection(multiThrottleIndexChar, loco) == Forward) {
+      if (currentDirection == Forward) {
         wiThrottleProtocol.setDirection(multiThrottleIndexChar, loco, Reverse, true);
       } else {
         wiThrottleProtocol.setDirection(multiThrottleIndexChar, loco, Forward, true);
@@ -3865,6 +3872,7 @@ void showRouteList(String soFar) {
   lastOledScreen = last_oled_screen_route_list;
   lastOledStringParameter = soFar;
   keypadUseType = KEYPAD_USE_SELECT_ROUTES;
+  
   if (soFar == "") { // nothing entered yet
     clearOledArray();
 
@@ -3893,6 +3901,7 @@ void showRouteList(String soFar) {
 void showFunctionList(String soFar) {
   lastOledScreen = last_oled_screen_function_list;
   lastOledStringParameter = soFar;
+  keypadUseType = KEYPAD_USE_SELECT_FUNCTION;
   
   clearOledArray();
   if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0 ) {
