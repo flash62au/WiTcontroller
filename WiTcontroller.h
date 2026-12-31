@@ -250,3 +250,8 @@ String collapseSpaces(String str);
 
 // *********************************************************************************
 
+extern String serverType;
+
+extern String broadcastMessageText;
+extern long broadcastMessageTime;
+extern long lastReceivingServerDetailsTime;

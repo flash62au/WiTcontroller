@@ -43,6 +43,7 @@ void writeBrowsingForSsids() {
   lastOledScreen = last_oled_screen_ssids_browsing;
   menuIsShowing = false;
   menuIsScrollingPossible = false;
+  setMenuTextForOled(menu_blank);
   oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SSIDS;
   oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
   writeArray(1, false, true, true, true, true, true);
@@ -75,7 +76,8 @@ void writeConnectingToSsid() {
   menuIsShowing = false;
   menuIsScrollingPossible = false;
   oledText[SCREEN_LINE_STATUS] = selectedSsid; 
-  oledText[SCREEN_LINE_SUB_STATUS] =  String(MSG_TRYING_TO_CONNECT) + " (" + String(dotCount) + ")";
+  // oledText[SCREEN_LINE_SUB_STATUS] =  String(MSG_TRYING_TO_CONNECT) + " (" + String(dotCount) + ")";
+  oledText[SCREEN_LINE_SUB_STATUS] =  String(MSG_TRYING_TO_CONNECT);
   oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
   writeArray(1, false, true, true, true, true, true);
 }
@@ -107,7 +109,8 @@ void writeConnectionToSsidFailed() {
 void writeBrowsingForWitServices() {
   menuIsShowing = false;
   menuIsScrollingPossible = false;
-  setAppNameInOledText();
+  setAppNameInOledText(true);
+  setMenuTextForOled(menu_blank);
   oledText[SCREEN_LINE_STATUS] = selectedSsid;   
   oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SERVICE;
   oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
@@ -445,8 +448,8 @@ void writeSpeed() {
   }
 
   if (!hashShowsFunctionsInsteadOfKeyDefs) {
-      setMenuTextForOled(menu_menu);
-    } else {
+    setMenuTextForOled(menu_menu);
+  } else {
     setMenuTextForOled(menu_menu_hash_is_functions);
   }
 

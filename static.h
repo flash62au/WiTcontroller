@@ -1,4 +1,4 @@
-const String appVersion = "v1.126";
+const String appVersion = "v1.127";
 #ifndef CUSTOM_APPNAME
    const String appName = "WiTcontroller";
 #else
@@ -147,6 +147,7 @@ const String menu_text[14] = {
   MENU_TEXT_ENTER_SSID_PASSWORD
 };
 
+const int menu_blank =                   -1;
 const int menu_menu =                     0;
 const int menu_menu_hash_is_functions =   1;
 const int menu_finish =                   2;

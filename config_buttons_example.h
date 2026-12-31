@@ -8,6 +8,9 @@
 // then, if needed, change the value to suit your needs.
 //
 // ********************************************************************************************
+
+
+// ********************************************************************************************
 // Encoder Direction and Actions
 
 // Define the rotation direction for the rotary encoder to increase speed.
@@ -17,10 +20,11 @@
 
 // #define ENCODER_ROTATION_CLOCKWISE_IS_INCREASE_SPEED                     false
 
-// Choose if you want to invert the rotary encoder rotation when the direction is reversed
-// i.e. If the direction of the current loco is 'Rev', turning the encoder clockwise will decrease the speed instead of increase
+// Choose if you want to invert the rotary encoder rotation when the direction is reversed.
+// i.e. If the direction of the current loco is 'Rev', turning the encoder clockwise will decrease 
+// the speed instead of increase.
 // (or the opposite direction if ENCODER_ROTATION_CLOCKWISE_IS_INCREASE_SPEED is true)
-// Uncomment the following line to enable this feature
+// Uncomment the following line to enable this feature.
 // #define ENCODER_INVERT_ROTATION_WHEN_REVERSED true
 
 // Define what the rotary encoder button does.   (Pushing down on the knob)
@@ -39,25 +43,29 @@
 // #define TOGGLE_DIRECTION_ON_ENCODER_BUTTON_PRESSED_WHEN_STATIONAY         true
 
 // Encoder debounce (Not the encoder button)
-// If you find that moving the encoder a single click sends more than one speed command, try adjusting this value
+// If you find that moving the encoder a single click sends more than one speed command, 
+// ry adjusting this value.
 
-// #define ROTARY_ENCODER_STEPS 2 //depending on your encoder - try 1,2,3 or 4 to get expected behaviour  Default is 2
+// #define ROTARY_ENCODER_STEPS 2 //depending on your encoder - try 1,2,3 or 4 to get expected behaviour.
+// the default is 2.
 
 // Rotary Encoder Debounce Time
-// increase if you find the encoder button bounces (activate twice) or you get speed changes when you press the encoder button
+// increase if you find the encoder button bounces (activate twice) or you get speed changes when you 
+// press the encoder button.
 
 // #define ROTARY_ENCODER_DEBOUNCE_TIME     200
 
-// If using a bare Rotary Encoder instead of a KY040 encoder module
+// If using a bare Rotary Encoder instead of a KY040 encoder module.
 // Internal GPIO pullups required if the hardware build utilises a bare EC11 rotary encoder in place of a
 // KY040 encoder module. (The encoder module has physical pullups fitted)
-//   true = bare EC11 used for hardware build WITHOUT any physical pullups, GPIO pullups will ne enabled in main
+//   true = bare EC11 used for hardware build WITHOUT any physical pullups, GPIO pullups will be enabled in main
 //   false = KY040 module used in hardware build OR bare EC11 used but with physical pullup resistors 
 // The default is false
 
 // #define EC11_PULLUPS_REQUIRED         true
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Keypad Definitions / Actions
 
 // Define what each button will do as direct press (not in a menu)   * and # cannot be remapped
@@ -126,7 +134,6 @@
 
 // #define HIDE_FUNCTION_NUMBERS_WITH_LABELS    true
 
-
 // By default the Routes and Turnouts/Points list will show 10 per page, 
 // with a maximum of 10 characters of each label being visible.
 // Uncomment this define to show only 5 per page with each label using 
@@ -134,7 +141,8 @@
 
 // #define SHOW_LONGER_ROUTE_AND_TURNOUT_LABELS true
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Maximum number of throttles
 
 // Define the number of throttles that you want.
@@ -145,7 +153,8 @@
 // uncomment and increase the number if you always need more that two throttles
 // #define MAX_THROTTLES                 2 
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // speed increase for each click of the encoder 
 
 // How much each click of the encoder increases or decreases the speed.
@@ -165,7 +174,8 @@
 
 // #define SPEED_STEP_ADDITIONAL_MULTIPLIER 2
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Default speed step multiplier
 // #define DEFAULT_SPEED_STEP_MULTIPLIER 1
 
@@ -189,7 +199,8 @@
 
 // #define DISPLAY_SPEED_AS_0_TO_28         true
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // DCC functions in consists
 
 // If specified, must be either   CONSIST_ALL_LOCOS  or  CONSIST_LEAD_LOCO
@@ -204,7 +215,8 @@
 // If they are not individually specified the CONSIST_FUNCTION_FOLLOW_OTHER_FUNCTIONS option 
 // will be used for them.
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Additional/Optional User Defined Commands
 
 // These can be any legitimate WiThrottle protocol command enclosed in quotes or double quotes
@@ -224,7 +236,8 @@
 // #define CUSTOM_COMMAND_10 ""
 // #define CUSTOM_COMMAND_11 ""
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Additional / optional menu select commands
 // These can be any legitimate menu character sequence.  It can be multiple commands.
 // e.g. "*1" will open the add loco menu screen.
@@ -243,6 +256,7 @@
 // #define CUSTOM_MENU_SELECT_COMMAND_9 ""
 // #define CUSTOM_MENU_SELECT_COMMAND_10 ""
 // #define CUSTOM_MENU_SELECT_COMMAND_11 ""
+
 
 // ********************************************************************************************
 // oLED definition
@@ -275,7 +289,6 @@
 
 // #define OLED_TYPE U8G2_SSD1309_128X64_NONAME2_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE, /* clock=*/ 22, /* data=*/ 23);
 
-
 // Rotation Reference
 // • U8G2_R0: No rotation (Landscape)
 // • U8G2_R1: 90 degrees clockwise (Portrait)
@@ -286,6 +299,7 @@
 // To use it, select an appropriate rotated constructor above and add/uncomment the following line
 
 // #define SCREEN_SIZE SCREEN_64_128
+
 
 // *******************************************************************************************************************
 // Debugging
@@ -306,6 +320,7 @@
 
 // #define DEBUG_LEVEL    1
 
+
 // *******************************************************************************************************************
 // Default function labels
 
@@ -314,6 +329,7 @@
 //#define F0_LABEL "Light"
 //#define F1_LABEL "Bell"
 //#define F2_LABEL "Horn"
+
 
 // *******************************************************************************************************************
 // Encoder Hardware
@@ -335,6 +351,7 @@
 
 // #define ROTARY_ENCODER_VCC_PIN -1 /* 27 put -1 of Rotary encoder Vcc is connected 
 // directly to 3,3V; else you can use declared output pin for powering rotary encoder */
+
 
 // *******************************************************************************************************************
 // Keypad Hardware
@@ -365,6 +382,7 @@
 // #define KEYPAD_DEBOUNCE_TIME 10
 // #define KEYPAD_HOLD_TIME 200
 
+
 // *******************************************************************************************************************
 // Additional / optional buttons - hardware
 
@@ -393,18 +411,21 @@
 
 // #define ADDITIONAL_BUTTON_DEBOUNCE_DELAY        50    
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Search Functions - Additional Buttons Only
 
-// These are functions that can be assigned to the additional buttons
-// "Horn/Whistle","Horn","Whistle""Brake" are defined by default (as below), but can be added to or changed
+// These are functions that can be assigned to the additional buttons.
+// "Horn/Whistle","Horn","Whistle""Brake" are defined by default (as below), 
+// but can be added to or changed.
 
 // #define MAX_FUNCTION_SEARCH 4
 // #define FUNCTION_SEARCH_LABELS { {"Horn","Whistle"}, {"Horn",""}, {"Whistle",""}, {"Brake",""} }
 // #define FUNCTION_SEARCH_IDS {HORN_OR_WHISTLE_SEARCH, HORN_SEARCH, WHISTLE_SEARCH, BRAKE_SEARCH}
 
-// To define an additional search function, add the label and ID to the lists above
-// They must be defined as pairs of terms to search for.  It the second term is not needed, it still must be included (use "").
+// To define an additional search function, add the label and ID to the lists above.
+// They must be defined as pairs of terms to search for.  It the second term is not needed, 
+// it still must be included (use "").
 // Your custom IDs must be in the range from 900 to 999
 
 // e.g.
@@ -413,14 +434,17 @@
 // #define FUNCTION_SEARCH_LABELS { {"Horn","Whistle"}, {"Horn",""}, {"Whistle",""}, {"Brake",""}, {"Bell",""} }
 // #define FUNCTION_SEARCH_IDS {HORN_OR_WHISTLE_SEARCH, HORN_SEARCH, WHISTLE_SEARCH, BRAKE_SEARCH, BELL_SEARCH}
 
-// You can then use the new search function in the same way as the default ones, e.g. assign it to an additional button
+// You can then use the new search function in the same way as the default ones, 
+// e.g. assign it to an additional button
 
 // By default only the first matching function will be activated.
-// You can instead have one random of the matching functions be activated by enabling (uncommenting) the following define:
+// You can instead have one random of the matching functions be activated by enabling (uncommenting) 
+// the following define:
 
 // #define FUNCTION_SEARCH_RANDOM_MATCH true
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // New Additional / optional buttons - Actions
 
 // This new format allows for up to 11 additional buttons
@@ -465,6 +489,7 @@
 
 // #define NEW_ADDITIONAL_BUTTON_TYPE     {  INPUT_PULLUP,   INPUT_PULLUP,   INPUT_PULLUP,  INPUT_PULLUP,  INPUT_PULLUP,  INPUT_PULLUP,  INPUT_PULLUP,         INPUT,        INPUT,         INPUT,         INPUT }
 
+
 // *******************************************************************************************************************
 // Additional buttons (Old Format) DEPRECATED
 
@@ -498,7 +523,8 @@
 // #define ADDITIONAL_BUTTON_5_LATCHING true
 // #define ADDITIONAL_BUTTON_6_LATCHING true
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Throttle Pot
 
 // To use a pot instead of the rotary encoder, uncomment the following lines
@@ -515,7 +541,8 @@
 // but any value pot can be used by altering that values. Just adjust the numbers.
 // Numbers can generated by Generate_Throttle__Brake__Reverser__Numbers program by Sumner Patterson
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Battery Test
 
 // To use a battery test you must add additional hardware. (see the README.md file)
@@ -529,7 +556,8 @@
 // #define USE_BATTERY_PERCENT_AS_WELL_AS_ICON false
 // #define USE_BATTERY_SLEEP_AT_PERCENT 3   // will put the device to sleep if the battery falls below this level
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Heartbeat 
 
 // If no response is received from the server in the specified period (milliseconds), shut down.
@@ -541,7 +569,8 @@
 // #define HEARTBEAT_ENABLED true 
 // #define DEFAULT_HEARTBEAT_PERIOD 10  // in seconds default period if HEARTBEAT_ENABLED is true
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Roster Sorting
 
 //   0 = no sorting.  As it comes from the server
@@ -551,7 +580,8 @@
 
 // #define ROSTER_SORT_SEQUENCE 1
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Release Loco from Consist Options
 
 // By default, to release a single loco from a consist/mu, you must enter the index number (1-9) of 
@@ -561,7 +591,8 @@
 
 // #define CONSIST_RELEASE_BY_INDEX false
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Translations
 
 // Uncomment the appropriate line to change the language displayed.
@@ -579,11 +610,12 @@
 // Chinese - 中文
 // #include "language_chinese.h"
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Primary Font override (not recommended other than for use of Chinese characters)
 
 // Any 8 pixel high fonts from here can be used https://github.com/olikraus/u8g2/wiki/fntlist8#8-pixel-height
-// Uncomment if and change to the appropriate font if required
+// Uncomment if and change to the appropriate font if required.
 //  #define FONT_DEFAULT u8g2_font_5x8_tf
 
 // Chinese
@@ -623,7 +655,8 @@
 
 // #define FONT_LARGE_LOCOS u8g2_font_wqy12_t_chinese1
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Startup Commands
 
 // The following commands will be executed, in order, after connection to the WiThrottle Server.
@@ -645,7 +678,8 @@
 
 // #define ACQUIRE_ROSTER_ENTRY_IF_ONLY_ONE true
 
-// *******************************************************************************************************************
+
+// ********************************************************************************************
 // Display Loco name
 
 // Uncomment if you want to display the loco name instead of DCC address
@@ -655,6 +689,7 @@
 // if you want to change the space between two loco names/ dcc addresses
 
 // #define CONSIST_SPACE_BETWEEN_LOCOS " "
+
 
 // ***************************************************
 // Loco Acquire
@@ -676,7 +711,7 @@
 // #define RESTORE_ACQUIRED_LOCOS false
 
 
-// *******************************************************************************************************************
+// ********************************************************************************************
 // Set speed to 0 on direction change
 
 // Uncomment and change if required
@@ -684,7 +719,7 @@
 //#define SPEED_ZERO_ON_DIRECTION_CHANGE true
 
 
-// *******************************************************************************************************************
+// ********************************************************************************************
 // Custom App Name
 
 // Uncomment and change if required
@@ -692,7 +727,7 @@
 // #define CUSTOM_APPNAME "myname"
 
 
-// *******************************************************************************************************************
+// ********************************************************************************************
 // Custom Device Name
 
 // Uncomment and change if required
@@ -700,7 +735,7 @@
 //#define DEVICE_NAME "Witcontroller"
 
 
-// *******************************************************************************************************************
+// ********************************************************************************************
 // Guest Mode
 // Uncomment and change if required
 

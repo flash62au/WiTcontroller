@@ -45,6 +45,10 @@
   #include "src/ui/oled_ui.h"
 #endif
 
+#include "src/wifi/ssids_loop.h"
+#include "src/wifi/my_delegate.h"
+#include "src/wifi/wit_service_loop.h"
+
 int debugLevel = DEBUG_LEVEL;
 
 // *********************************************************************************
@@ -168,11 +172,6 @@ IPAddress foundWitServersIPs[maxFoundWitServers];
 int foundWitServersPorts[maxFoundWitServers];
 String foundWitServersNames[maxFoundWitServers];
 int foundWitServersCount = 0;
-bool autoConnectToFirstDefinedServer = AUTO_CONNECT_TO_FIRST_DEFINED_SERVER;
-bool autoConnectToAnyDefinedServer = AUTO_CONNECT_TO_ANY_DEFINED_SERVER;
-bool autoConnectToFirstWiThrottleServer = AUTO_CONNECT_TO_FIRST_WITHROTTLE_SERVER;
-int outboundCmdsMininumDelay = OUTBOUND_COMMANDS_MINIMUM_DELAY;
-bool commandsNeedLeadingCrLf = SEND_LEADING_CR_LF_FOR_COMMANDS;
 
 //found ssids
 String foundSsids[maxFoundSsids];
@@ -208,7 +207,7 @@ bool functionHasBeenSelected = false;
   int functionPageSize = SHOW_LONGER_FUNCTION_LABELS ? 5 : 10;
 #endif 
 
-// Broadcast msessage
+// Broadcast message
 String broadcastMessageText = "";
 long broadcastMessageTime = 0;
 long lastReceivingServerDetailsTime = 0;
@@ -427,217 +426,6 @@ void displayUpdateFromWit(int multiThrottleIndex) {
   }
 }
 
-// WiThrottleProtocol Delegate class
-class MyDelegate : public WiThrottleProtocolDelegate {
-  
-  public:
-    void heartbeatConfig(int seconds) { 
-      debug_print("Received heartbeat. From: "); debug_print(heartbeatPeriod); 
-      debug_print(" To: "); debug_println(seconds); 
-      heartbeatPeriod = seconds;
-    }
-    void receivedVersion(String version) {    
-      debug_printf("Received Version: %s\n",version.c_str()); 
-    }
-    void receivedServerDescription(String description) {
-      debug_print("Received Description: "); debug_println(description);
-      serverType = description.substring(0,description.indexOf(" "));
-      debug_print("ServerType: "); debug_println(serverType);
-      if (serverType.equals("DCC-EX")) {
-      // if (description.substring(0,6).equals("DCC-EX")) {
-        debug_println("resetting prefixes");
-        turnoutPrefix = DCC_EX_TURNOUT_PREFIX;
-        routePrefix = DCC_EX_ROUTE_PREFIX;
-      }
-    }
-    void receivedMessage(String message) {
-      debug_print("Broadcast Message: ");
-      debug_println(message);
-      if ( (!message.equals("Connected")) && (!message.equals("Connecting..")) ) {
-        broadcastMessageText = String(message);
-        broadcastMessageTime = millis();
-        refreshOled();
-      }
-    }
-    void receivedAlert(String message) {
-      debug_print("Broadcast Alert: ");
-      debug_println(message);
-      if ( (!message.equals("Connected")) 
-          && (!message.equals("Connecting.."))
-          && (!message.equals("Steal from other WiThrottle or JMRI throttle Required"))
-        ) {
-        broadcastMessageText = String(message);
-        broadcastMessageTime = millis();
-        refreshOled();
-      }
-    }
-    void receivedSpeedMultiThrottle(char multiThrottle, int speed) {             // Vnnn
-      debug_print("Received Speed: ("); debug_print(millis()); debug_print(") throttle: "); debug_print(multiThrottle);  debug_print(" speed: "); debug_println(speed); 
-      int multiThrottleIndex = getMultiThrottleIndex(multiThrottle);
-
-      if (currentSpeed[multiThrottleIndex] != speed) {
-        
-        // check for bounce. (intermediate speed sent back from the server, but is not up to date with the throttle)
-        if ( (lastSpeedThrottleIndex!=multiThrottleIndex)
-             || ((millis()-lastSpeedSentTime)>500)
-        ) {
-          currentSpeed[multiThrottleIndex] = speed;
-          displayUpdateFromWit(multiThrottleIndex);
-        } else {
-          debug_print("Received Speed: skipping response: ("); debug_print(millis()); debug_print(") speed: "); debug_println(speed);
-        }
-      }
-    }
-    void receivedDirectionMultiThrottle(char multiThrottle, Direction dir) {     // R{0,1}
-      debug_print("Received Direction: "); debug_println(dir); 
-      int multiThrottleIndex = getMultiThrottleIndex(multiThrottle);
-
-      if (currentDirection[multiThrottleIndex] != dir) {
-        currentDirection[multiThrottleIndex] = dir;
-        displayUpdateFromWit(multiThrottleIndex);
-      }
-    }
-    void receivedDirectionMultiThrottle(char multiThrottle, String loco, Direction dir) {     // R{0,1}
-      debug_print("Received Direction: loco: "); debug_print(loco); debug_print(" Received Direction: "); debug_println(dir); 
-      // int multiThrottleIndex = getMultiThrottleIndex(multiThrottle);
-
-      // if (wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar) > 0) {
-      //   for (int index=0; index < wiThrottleProtocol.getNumberOfLocomotives(currentThrottleIndexChar); index++) {  //can only show first 8
-      //     if (loco.equals(wiThrottleProtocol.getLocomotiveAtPosition(currentThrottleIndexChar, index));
-      //       if (wiThrottleProtocol.getDirection(currentThrottleIndexChar, loco) == Reverse) {
-      //         oledTextInvert[j+1] = true;
-      //       }
-      //   } 
-      // }
-    }
-    void receivedFunctionStateMultiThrottle(char multiThrottle, uint8_t func, bool state) { 
-      debug_print("Received Fn: "); debug_print(func); debug_print(" State: "); debug_println( (state) ? "True" : "False" );
-      int multiThrottleIndex = getMultiThrottleIndex(multiThrottle);
-
-      if (func >= MAX_FUNCTIONS) {  // servers can report functions above F31, but there is no room to store them
-        debug_print("Received Fn: function "); debug_print(func); debug_println(" is not supported (0-31). Ignored");
-        return;
-      }
-
-      if (functionStates[multiThrottleIndex][func] != state) {
-        functionStates[multiThrottleIndex][func] = state;
-        displayUpdateFromWit(multiThrottleIndex);
-      }
-    }
-    void receivedRosterFunctionListMultiThrottle(char multiThrottle, String functions[MAX_FUNCTIONS]) { 
-      debug_println("Received Fn List: "); 
-      int multiThrottleIndex = getMultiThrottleIndex(multiThrottle);
-
-      for(int i = 0; i < MAX_FUNCTIONS; i++) {
-        functionLabels[multiThrottleIndex][i] = functions[i];
-        debug_print(" Function: "); debug_print(i); debug_print(" - "); debug_println( functions[i] );
-      }
-    }
-    void receivedTrackPower(TrackPower state) { 
-      debug_print("Received TrackPower: "); debug_println(state);
-      if (trackPower != state) {
-        trackPower = state;
-        displayUpdateFromWit(-1); // dummry multithrottle
-        refreshOled();
-      }
-    }
-    void receivedRosterEntries(int size) {
-      debug_print("Received Roster Entries. Size: "); debug_println(size);
-      rosterSize = (size<maxRoster) ? size : maxRoster;
-
-      if (rosterSize==0) {
-        setupPreferences(false);  // if not roster read the prefeences immediately otherwise wait till we get them all
-      }
-    }
-    void receivedRosterEntry(int index, String name, int address, char length) {
-      debug_print("Received Roster Entry, index: "); debug_print(index); debug_println(" - " + name);
-      if (index < rosterSize) {
-        rosterIndex[index] = index; 
-        rosterSortedIndex[index] = index; // default to unsorted
-        rosterName[index] = name; 
-        rosterAddress[index] = address;
-        rosterLength[index] = length;
-
-        if (ROSTER_SORT_SEQUENCE == 1) {
-          strncpy(rosterSortStrings[index], ((name+"          ").substring(0,10) + ":" + (index < 10 ? "0" : "") + String(index)).c_str(), 13);
-          rosterSortPointers[index] = rosterSortStrings[index];
-        } else if (ROSTER_SORT_SEQUENCE == 2) { 
-          char buf[11];
-          sprintf(buf, "%10d", rosterAddress[index]);
-          strncpy(rosterSortStrings[index], (String(buf) + ":" + (index < 10 ? "0" : "") + String(index)).c_str(), 13);
-          rosterSortPointers[index] = rosterSortStrings[index];
-        } 
-
-        if ( (index==(rosterSize-1)) && (ROSTER_SORT_SEQUENCE>0)) { // got them all now.  and we need to sort them
-          qsort(rosterSortPointers, rosterSize, sizeof rosterSortPointers[0], compareStrings);
-          for (int i=0; i<rosterSize; i++) {
-            rosterSortedIndex[i] = (rosterSortPointers[i][11]-'0')*10 + (rosterSortPointers[i][12]-'0');
-            debug_print("Roster sorted: "); debug_print(rosterSortPointers[i]); debug_print(" | "); debug_println(rosterName[rosterSortedIndex[i]]);
-          }
-
-          setupPreferences(false);  // if there is a roster, we will have waited 
-        }
-      }
-      receivingServerInfoOled(index, rosterSize);
-
-      #if ACQUIRE_ROSTER_ENTRY_IF_ONLY_ONE
-        if ( (rosterSize == 1) && (index == 0) ) {
-          doOneStartupCommand("*1#0");
-        }
-      #endif
-
-    }
-    void receivedTurnoutEntries(int size) {
-      debug_print("Received Turnout Entries. Size: "); debug_println(size);
-      turnoutListSize = (size<maxTurnoutList) ? size : maxTurnoutList;
-    }
-    void receivedTurnoutEntry(int index, String sysName, String userName, int state) {
-      if (index < maxTurnoutList) {
-        turnoutListIndex[index] = index; 
-        turnoutListSysName[index] = sysName; 
-        turnoutListUserName[index] = userName;
-        turnoutListState[index] = state;
-      }
-      receivingServerInfoOled(index, turnoutListSize);
-    }
-
-    void receivedRouteEntries(int size) {
-      debug_print("Received Route Entries. Size: "); debug_println(size);
-      routeListSize = (size<maxRouteList) ? size : maxRouteList;
-    }
-    void receivedRouteEntry(int index, String sysName, String userName, int state) {
-      if (index < maxRouteList) {
-        routeListIndex[index] = index; 
-        routeListSysName[index] = sysName; 
-        routeListUserName[index] = userName;
-        routeListState[index] = state;
-      }
-      receivingServerInfoOled(index, routeListSize);
-    }
-
-    void addressStealNeeded(String address, String entry) { // MTSaddr<;>addr
-      // char multiThrottleIndexChar;
-      // for(int i=0;i<MAX_THROTTLES;i++) {
-      //   multiThrottleIndexChar = getMultiThrottleChar(i);
-      //   for(int j=0;j<wiThrottleProtocol.getNumberOfLocomotives(multiThrottleIndexChar);j++) {
-      //     if (wiThrottleProtocol.getLocomotiveAtPosition(multiThrottleIndexChar, j).equals(address)) {
-      //       wiThrottleProtocol.stealLocomotive(multiThrottleIndexChar, address);
-      //       return;
-      //     }
-      //   }
-      // }
-      stealLoco(currentThrottleIndex, address);      
-    }
-
-    void addressStealNeededMultiThrottle(char multiThrottle, String address, String entry) {      
-      // wiThrottleProtocol.stealLocomotive(multiThrottle, address);
-      stealLoco(multiThrottle, address);
-    }
-    void receivedUnknownCommand(String unknownCommand) {
-      debug_print("Received unknown command: "); debug_println(unknownCommand);
-    }
-};
-
 int getMultiThrottleIndex(char multiThrottle) {
     int mThrottle = multiThrottle - '0';
     if ((mThrottle >= 0) && (mThrottle<=5)) {
@@ -653,781 +441,11 @@ char getMultiThrottleChar(int multiThrottleIndex) {
 
 WiFiClient client;
 WiThrottleProtocol wiThrottleProtocol;
-MyDelegate myDelegate;
 int deviceId = random(1000,9999);
-
-// *********************************************************************************
-// wifi / SSID 
-// *********************************************************************************
-
-void ssidsLoop() {
-  if (ssidConnectionState == CONNECTION_STATE_DISCONNECTED) {
-    if (ssidSelectionSource == SSID_CONNECTION_SOURCE_LIST) {
-      showListOfSsids(); 
-    } else {
-      browseSsids();
-    }
-  }
-  
-  if (ssidConnectionState == CONNECTION_STATE_PASSWORD_ENTRY) {
-    enterSsidPassword();
-  }
-
-  if (ssidConnectionState == CONNECTION_STATE_SELECTED) {
-    connectSsid();
-  }
-}
-
-void browseSsids() { // show the found SSIDs
-  debug_println("browseSsids()");
-
-  double startTime = millis();
-  double nowTime = startTime;
-
-  debug_println("Browsing for ssids");
-  clearOledArray(); 
-  setAppNameInOledText();
-  writeBattery();
-  dotCount = 0;
-  resetMenuScrollingRefreshCounters();
-  writeBrowsingForSsids();
-
-  debug_print("Setting Scan Method");
-  #ifdef USE_FAST_WIFI_SCAN_METHOD
-    debug_println("- Fast Scan Method");
-    WiFi.setScanMethod(WIFI_FAST_SCAN);
-  #else
-    debug_println("- All Scan Method");
-    WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
-
-    #ifdef SORT_WIFI_NETWORKS
-      debug_println("Setting Sort Method - By Signal");
-      WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
-    #endif
-  #endif
-  
-  debug_println("Starting Scan");
-  WiFi.scanNetworks(true);
-
-  debug_println("Waiting for Scan Results");
-  int numSsids = -1;
-  dotCount=0;
-  double dotTime = millis();
-  while ( (numSsids < 0)  && ((nowTime-startTime) <= 15000) ) { // wait up to 15 seconds
-    numSsids = WiFi.scanComplete();
-    // debug_print(" ");debug_print(numSsids);debug_print(" ");
-    nowTime = millis();
-
-    if (nowTime-dotTime >= SCROLLING_MENU_REFRESH_PERIOD) {
-      dotTime = millis();
-      dotCount++;
-      debug_print(".");
-      writeBattery();
-      writeBrowsingForSsids();
-      checkMenuScrollingRefreshCounters();
-    }
-  }
-  debug_println("");
-  debug_println("Scan Complete");
-
-  startWaitForSelection = millis();
-
-  foundSsidsCount = 0;
-  if (numSsids < 0) {  // -2
-    // debug_println(" ");debug_print(numSsids);debug_print(" ");
-    debug_println("Scan failed or no SSIDs found");
-    ssidSelectionSource = SSID_CONNECTION_SOURCE_LIST;
-    writeNoFoundSsids();
-    delay(2000);
-  } else {
-    // with SORT_WIFI_NETWORKS, go through the scan results with networks from config_network.h first,
-    // in the order they are listed there, then the rest strongest signal first.
-    // Otherwise use them in the order the scan returned them
-    int *scanOrder = new int[numSsids];
-    #ifdef SORT_WIFI_NETWORKS
-      int *configRank = new int[numSsids];  // position in config_network.h, or maxSsids if not in it
-      for (int i=0; i<numSsids; i++) {
-        configRank[i] = configuredSsidIndex(WiFi.SSID(i));
-        if (configRank[i] < 0) configRank[i] = maxSsids;
-      }
-    #endif
-    for (int i=0; i<numSsids; i++) {
-      int j = i;
-      #ifdef SORT_WIFI_NETWORKS
-        while ( (j>0) 
-          && ( (configRank[i] < configRank[scanOrder[j-1]]) 
-            || ( (configRank[i] == configRank[scanOrder[j-1]]) && (WiFi.RSSI(i) > WiFi.RSSI(scanOrder[j-1])) ) ) ) {
-          scanOrder[j] = scanOrder[j-1];
-          j--;
-        }
-      #endif
-      scanOrder[j] = i;
-    }
-    #ifdef SORT_WIFI_NETWORKS
-      delete[] configRank;
-    #endif
-
-    for (int n = 0; n < numSsids; n++) {
-      int thisSsid = scanOrder[n];
-      String thisSsidName = WiFi.SSID(thisSsid);
-
-      /// remove duplicates (repeaters and mesh networks)
-      bool found = false;
-      for (int i=0; i<foundSsidsCount; i++) {
-        if (thisSsidName == foundSsids[i]) {
-          found = true;
-          break;
-        }
-      }
-      if (found) continue;
-
-      int position = -1;
-      if (foundSsidsCount < maxFoundSsids) {
-        position = foundSsidsCount;
-        foundSsidsCount++;
-      } else {
-        // the list is full.  Networks from config_network.h are always kept, and otherwise the strongest are kept,
-        // so replace the weakest network that isn't in config_network.h if this one is in it, or is stronger
-        int weakest = -1;
-        for (int i=0; i<foundSsidsCount; i++) {
-          if ( (!isConfiguredSsid(foundSsids[i]))
-            && ((weakest < 0) || (foundSsidRssis[i] < foundSsidRssis[weakest])) ) {
-            weakest = i;
-          }
-        }
-        if ( (weakest >= 0) 
-          && ( (isConfiguredSsid(thisSsidName)) || (WiFi.RSSI(thisSsid) > foundSsidRssis[weakest]) ) ) {
-          position = weakest;
-        }
-      }
-      if (position >= 0) {
-        foundSsids[position] = thisSsidName;
-        foundSsidRssis[position] = WiFi.RSSI(thisSsid);
-        foundSsidsOpen[position] = (WiFi.encryptionType(thisSsid) == 7) ? true : false;
-      }
-    }
-    delete[] scanOrder;
-    debug_print("browseSsids(): "); debug_print(numSsids); debug_print(" scan results, ");
-    debug_print(foundSsidsCount); debug_println(" networks kept");
-    for (int i=0; i<foundSsidsCount; i++) {
-      debug_println(foundSsids[i]);      
-    }
-
-    showListOfFoundSSids();
-
-    keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
-    ssidConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
-
-    // AUTO_CONNECT_TO_ANY_DEFINED_SERVER: connect to the first network in config_network.h that was found
-    // AUTO_CONNECT_TO_FIRST_DEFINED_SERVER: connect only to the first network in config_network.h
-    // ANY does everything FIRST does, so it takes precedence if both are set
-    if ( (autoConnectToAnyDefinedServer) && (autoConnectToFirstDefinedServer) ) {
-      debug_println("browseSsids(): AUTO_CONNECT_TO_ANY_DEFINED_SERVER is set, so AUTO_CONNECT_TO_FIRST_DEFINED_SERVER is ignored");
-    }
-    int ssidsToTry = (autoConnectToAnyDefinedServer) ? maxSsids : ((autoConnectToFirstDefinedServer) ? 1 : 0);
-    bool autoConnecting = false;
-    for (int c=0; (c<ssidsToTry) && (!autoConnecting); c++) {
-      for (int i=0; i<foundSsidsCount; i++) { 
-        if (foundSsids[i] == ssids[c]) {
-          debug_print("browseSsids(): auto connecting to: "); debug_println(foundSsids[i]);
-          ssidConnectionState = CONNECTION_STATE_SELECTED;
-          selectedSsid = foundSsids[i];
-          getSsidPasswordAndWitIpForFound();
-          autoConnecting = true;
-          break;
-        }
-      }
-    }
-  }
-}
-
-void selectSsidFromFound(int selection) {
-  debug_print("selectSsid() "); debug_println(selection);
-
-  if ((selection<0) || (selection >= foundSsidsCount)) {  // nothing shown at that position
-    debug_println("selectSsidFromFound(): no network at that position. Ignored");
-    return;
-  }
-  ssidConnectionState = CONNECTION_STATE_SELECTED;
-  selectedSsid = foundSsids[selection];
-  getSsidPasswordAndWitIpForFound();
-  if (selectedSsidPassword=="") {
-    ssidConnectionState = CONNECTION_STATE_PASSWORD_ENTRY;
-  }
-}
-
-// position of this network in config_network.h, or -1 if it isn't listed there
-int configuredSsidIndex(String ssid) {
-  for (int i = 0; i < maxSsids; i++) {
-    if (ssid == ssids[i]) return i;
-  }
-  return -1;
-}
-
-// is this network listed in config_network.h?
-bool isConfiguredSsid(String ssid) {
-  return (configuredSsidIndex(ssid) >= 0);
-}
-
-void getSsidPasswordAndWitIpForFound() {
-  bool found = false;
-
-  selectedSsidPassword = "";
-  turnoutPrefix = "";
-  routePrefix = "";
-
-  for (int i = 0; i < maxSsids; ++i) {
-    if (selectedSsid == ssids[i]) {
-      selectedSsidPassword = passwords[i];
-      turnoutPrefix = turnoutPrefixes[i];
-      routePrefix = routePrefixes[i];
-      found = true;
-      debug_println("getSsidPasswordAndWitIpForFound() Using configured password");
-      break;
-    }
-  }
-
-  if (!found) {
-    if ( (selectedSsid.substring(0,6) == "DCCEX_") && (selectedSsid.length()==12) ) {
-      if (!haveTriedGuessedDccexPassword) {
-      haveTriedGuessedDccexPassword = true;
-      selectedSsidPassword = "PASS_" + selectedSsid.substring(6);
-      debug_println("getSsidPasswordAndWitIpForFound() Using guessed DCC-EX password");
-      } else {
-        selectedSsidPassword = "";
-      debug_println("getSsidPasswordAndWitIpForFound() already tried guessed DCC-EX password. not trying again");
-      }
-      witServerIpAndPortEntered = "19216800400102560";
-      turnoutPrefix = DCC_EX_TURNOUT_PREFIX;
-      routePrefix = DCC_EX_ROUTE_PREFIX;
-    } 
-  }
-
-  if (!found) { // see if we have it in non-volitile storage from a previous connection
-    debug_println("getSsidPasswordAndWitIpForFound() No configured password. See if we have it in non-volitile storage");
-    if (retrieveSsidAndPasswordPreference()) {
-      // preload the password so that if they select this ssid, we can try to connect immediately without having to ask them to enter the password
-      ssidPasswordEntered = retrievedPassword;
-    }
-  }
-}
-
-void enterSsidPassword() {
-  keypadUseType = KEYPAD_USE_ENTER_SSID_PASSWORD;
-  encoderUseType = ENCODER_USE_SSID_PASSWORD;
-  if (ssidPasswordChanged) { // don't refresh the screen if nothing nothing has changed
-    debug_println("enterSsidPassword()");
-    writeEnterPassword();
-    ssidPasswordChanged = false;
-  }
-}
-
-// show the list of discovered SSIDs
-void showListOfFoundSSids() {
-  lastOledScreen = last_oled_screen_ssids_found_list;
-  menuIsShowing = true;
-  menuIsScrollingPossible = true;
-  keypadUseType = KEYPAD_USE_SELECT_SSID_FROM_FOUND;
-  clearOledArray();
-  oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SSIDS_FOUND;
-  for (int i=0; i<SCREEN_MAX_LINES_IN_MENU && ((page*SCREEN_MAX_LINES_IN_MENU)+i)<foundSsidsCount; i++) {  // only networks found in this scan
-    if (foundSsids[(page * SCREEN_MAX_LINES_IN_MENU) + i].length()>0) {
-      oledText[i] = String(i) + ": " 
-      + foundSsids[(page * SCREEN_MAX_LINES_IN_MENU)+i] 
-      + "   (" + foundSsidRssis[(page * SCREEN_MAX_LINES_IN_MENU) + i] + ")" ;
-    }
-  }
-  writeFoundSsids();
-}
-
-// show the list from the specified values in config_network.h
-void showListOfSsids() {
-  debug_println("showListOfSsids()");
-  startWaitForSelection = millis();
-
-  clearOledArray(); 
-  setAppNameInOledText(); 
-
-  if (maxSsids == 0) {
-    writeBattery();
-    writeNoFoundSsids();
-    debug_println(MSG_NO_SSIDS_FOUND);
-  
-  } else {
-    debug_print(maxSsids);  debug_println(MSG_SSIDS_LISTED);
-    clearOledArray(); 
-    oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SSIDS_LISTED;
-
-    for (int i = 0; i < maxSsids; ++i) {
-      debug_print(i+1); debug_print(": "); debug_println(ssids[i]);
-      if (i<=10) {  // only have room for 10
-        oledText[i] = String(i) + ": ";
-        if (ssids[i].length()<9) {
-          oledText[i] = oledText[i] + ssids[i];
-        } else {
-          oledText[i] = oledText[i] + ssids[i].substring(0,9) + "..";
-        }
-      }
-    }
-
-    if (maxSsids > 0) {
-      setMenuTextForOled(menu_select_ssids);
-    }
-    writeListedSsids();
-
-    if (maxSsids == 1) {
-      selectedSsid = ssids[0];
-      selectedSsidPassword = passwords[0];
-      ssidConnectionState = CONNECTION_STATE_SELECTED;
-
-      turnoutPrefix = turnoutPrefixes[0];
-      routePrefix = routePrefixes[0];
-      
-    } else {
-      ssidConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
-      keypadUseType = KEYPAD_USE_SELECT_SSID;
-    }
-  }
-}
-
-void selectSsid(int selection) {
-  debug_print("selectSsid() "); debug_println(selection);
-
-  if ((selection>=0) && (selection < maxSsids)) {
-    ssidConnectionState = CONNECTION_STATE_SELECTED;
-    selectedSsid = ssids[selection];
-    selectedSsidPassword = passwords[selection];
-    
-    turnoutPrefix = turnoutPrefixes[selection];
-    routePrefix = routePrefixes[selection];
-  }
-}
-
-void connectSsid() {
-  debug_println("Connecting to ssid...");
-  clearOledArray(); 
-  setAppNameInOledText();
-  writeBattery();
-
-  double startTime = millis();
-  double nowTime = startTime;
-
-  const char *cSsid = selectedSsid.c_str();
-  const char *cPassword = selectedSsidPassword.c_str();
-
-  if (selectedSsid.length()>0) {
-    debug_print("Trying Network "); debug_println(cSsid);
-    clearOledArray(); 
-    setAppNameInOledText(); 
-    for (int i = 0; i < 3; ++i) {  // Try three times
-      writeBattery();
-      writeConnectingToSsid();
-
-      nowTime = startTime;
-      debug_print("hostname ");debug_println(WiFi.getHostname());
-      WiFi.begin(cSsid, cPassword); 
-
-      dotCount = 0;
-      int tempTimer = millis();
-      debug_print("Trying Network ... Checking status "); debug_print(cSsid); debug_print(" :"); debug_print(cPassword); debug_println(":");
-      while ( (WiFi.status() != WL_CONNECTED) 
-            && ((nowTime-startTime) <= SSID_CONNECTION_TIMEOUT) ) { // wait for X seconds to see if the connection worked
-        if (millis() > tempTimer + 250) {
-          writeBattery();
-          writeConnectingToSsid();
-          checkMenuScrollingRefreshCounters();
-          dotCount++;
-          tempTimer = millis();
-        }
-        nowTime = millis();
-      }
-
-      if (WiFi.status() == WL_CONNECTED) {
-        if (!commandsNeedLeadingCrLf) { debug_println("Leading CRLF will not be sent for commands"); }
-        break; 
-      } else { // if not loop back and try again
-        debug_println("");
-      }
-    }
-
-    debug_println("");
-    if (WiFi.status() == WL_CONNECTED) {
-      debug_print("Connected. IP address: "); debug_println(WiFi.localIP());
-      writeBattery();
-      writeConnectedToSsid();
-      // ssidConnected = true;
-      ssidConnectionState = CONNECTION_STATE_CONNECTED;
-      keypadUseType = KEYPAD_USE_SELECT_WITHROTTLE_SERVER;
-
-      // setup the bonjour listener
-      if (!MDNS.begin("WiTcontroller")) {
-        debug_println("Error setting up MDNS responder!");
-        writeBattery();
-        writeBonjourSetupFailed();
-        delay(2000);
-        ssidConnectionState = CONNECTION_STATE_DISCONNECTED;
-      } else {
-        debug_println("MDNS responder started");
-      }
-
-    } else {
-      debug_println(MSG_CONNECTION_FAILED);
-      writeBattery();
-      writeConnectionToSsidFailed();
-      delay(2000);
-      
-      WiFi.disconnect();      
-      ssidConnectionState = CONNECTION_STATE_DISCONNECTED;
-      ssidSelectionSource = SSID_CONNECTION_SOURCE_LIST;
-    }
-  }
-}
 
 // *********************************************************************************
 // WiThrottle 
 // *********************************************************************************
-
-void witServiceLoop() {
-  if (witConnectionState == CONNECTION_STATE_DISCONNECTED) {
-    browseWitService(); 
-  }
-
-  if (witConnectionState == CONNECTION_STATE_ENTRY_REQUIRED) {
-    enterWitServer();
-  }
-
-  if ( (witConnectionState == CONNECTION_STATE_SELECTED) 
-  || (witConnectionState == CONNECTION_STATE_ENTERED) ) {
-    connectWitServer();
-  }
-}
-
-void browseWitService() {
-  static mdns_search_once_t *search = nullptr;
-  static mdns_result_t *results = nullptr;
-  static unsigned long searchStartTime = 0;
-  static unsigned long dotTime = 0;
-  static bool searchInitialized = false;
-
-  const char * service = "withrottle";
-  const char * proto= "tcp";
-
-  if (!searchInitialized) {
-    debug_println("browseWitService()");
-    keypadUseType = KEYPAD_USE_SELECT_WITHROTTLE_SERVER;
-
-    debug_printf("Browsing for service _%s._%s.local. on %s ... ", service, proto, selectedSsid.c_str());
-    clearOledArray();
-    writeBattery();
-    resetMenuScrollingRefreshCounters();
-    writeBrowsingForWitServices();
-    startWaitForSelection = millis();
-
-    noOfWitServices = 0;
-    searchStartTime = millis();
-    if ( (selectedSsid.indexOf("DCCEX")>=0) || (selectedSsid.indexOf("DCC-EX")>=0) ) {
-      debug_println(MSG_BYPASS_WIT_SERVER_SEARCH);
-      writeBattery();
-      writeBypassWitServiceBrowsing();
-      delay(500);
-      searchInitialized = true;
-    } else {
-      dotCount = 0;
-      dotTime = searchStartTime;
-      search = mdns_query_async_new(NULL, "_withrottle", "_tcp", MDNS_TYPE_PTR, 3000, 20, NULL);
-      if (!search) {
-        debug_println("Failed to start asynchronous mDNS service query");
-        searchInitialized = true;
-      } else {
-        searchInitialized = true;
-        return;
-      }
-    }
-  }
-
-  if (search) {
-    if (millis() - dotTime >= SCROLLING_MENU_REFRESH_PERIOD) {
-      dotTime = millis();
-      dotCount++;
-      debug_print(".");
-      writeBattery();
-      writeBrowsingForWitServices();
-      checkMenuScrollingRefreshCounters();
-    }
-
-    if (!mdns_query_async_get_results(search, 0, &results)) {
-      return;
-    }
-
-    esp_err_t deleteError = mdns_query_async_delete(search);
-    if (deleteError != ESP_OK) {
-      debug_printf("Failed to delete asynchronous mDNS query: %d\n", deleteError);
-    }
-    search = NULL;
-
-    for (mdns_result_t *result = results; result; result = result->next) {
-      noOfWitServices++;
-    }
-
-    if (noOfWitServices == 0 && millis() - searchStartTime <= MDNS_WAIT_TIME) {
-      if (results) {
-        mdns_query_results_free(results);
-        results = NULL;
-      }
-      search = mdns_query_async_new(NULL, "_withrottle", "_tcp", MDNS_TYPE_PTR, 3000, 20, NULL);
-      if (!search) {
-        debug_println("Failed to restart asynchronous mDNS service query");
-      } else {
-        return;
-      }
-    }
-
-    debug_println("");
-  }
-
-  foundWitServersCount = (noOfWitServices < maxFoundWitServers) ? noOfWitServices : maxFoundWitServers;  // only room for this many
-  if (noOfWitServices > 0) {
-    mdns_result_t *result = results;
-    for (int i = 0; result && i < foundWitServersCount; ++i, result = result->next) {
-      foundWitServersNames[i] = result->hostname ? result->hostname : "";
-
-      mdns_ip_addr_t *address = result->addr;
-      while (address && address->addr.type != MDNS_IP_PROTOCOL_V4) {
-        address = address->next;
-      }
-      foundWitServersIPs[i] = address ? IPAddress(address->addr.u_addr.ip4.addr) : IPAddress();
-      foundWitServersPorts[i] = result->port;
-
-      const char *jmriVersion = NULL;
-      const char *nodeName = NULL;
-      for (size_t txtIndex = 0; txtIndex < result->txt_count; ++txtIndex) {
-        if (strcmp(result->txt[txtIndex].key, "jmri") == 0) {
-          jmriVersion = result->txt[txtIndex].value;
-        } else if (strcmp(result->txt[txtIndex].key, "node") == 0) {
-          nodeName = result->txt[txtIndex].value;
-        }
-      }
-      if (jmriVersion) {
-        String node = nodeName ? nodeName : "";
-        node.toLowerCase();
-        if (foundWitServersNames[i].equals(node)) {
-          foundWitServersNames[i] = "JMRI  (v" + String(jmriVersion) + ")";
-        }
-      }
-    }
-  }
-  if (results) {
-    mdns_query_results_free(results);
-    results = NULL;
-  }
-  searchInitialized = false;
-
-  // if ( (selectedSsid.substring(0,6) == "DCCEX_") && (selectedSsid.length()==12) ) {
-  if ( (selectedSsid.indexOf("DCCEX")>=0) || (selectedSsid.indexOf("DCC-EX")>=0) ) {
-    foundWitServersIPs[foundWitServersCount].fromString("192.168.4.1");
-    foundWitServersPorts[foundWitServersCount] = 2560;
-    foundWitServersNames[foundWitServersCount] = MSG_GUESSED_EX_CS_WIT_SERVER;
-    foundWitServersCount++;
-  }
-
-  if (foundWitServersCount == 0) {
-    writeBattery();
-    writeNoWitServicesFound();
-    debug_println(oledText[SCREEN_LINE_STATUS]);
-    delay(1000);
-    buildWitEntry();
-    witConnectionState = CONNECTION_STATE_ENTRY_REQUIRED;
-  
-  } else {
-    debug_print(noOfWitServices);  debug_println(MSG_SERVICES_FOUND);
-    clearOledArray(); 
-    oledText[SCREEN_MAX_LINES_IN_MENU] = MSG_SERVICES_FOUND;
-
-    for (int i = 0; i < foundWitServersCount; ++i) {
-      // Print details for each service found
-      debug_print("  "); debug_print(i); debug_print(": '"); debug_print(foundWitServersNames[i]);
-      debug_print("' ("); debug_print(foundWitServersIPs[i]); debug_print(":"); debug_print(foundWitServersPorts[i]); debug_println(")");
-      if (i<SCREEN_MAX_LINES_IN_MENU) {  // only have room for one screen full
-        String truncatedIp = ".." + foundWitServersIPs[i].toString().substring(foundWitServersIPs[i].toString().lastIndexOf("."));
-        oledText[i] = String(i) + ": " + truncatedIp + ":" + String(foundWitServersPorts[i]) + " " + foundWitServersNames[i];
-      }
-    }
-
-    if (foundWitServersCount > 0) {
-      setMenuTextForOled(menu_select_wit_service);
-    }
-    writeWitServicesFound();
-
-    if ( (foundWitServersCount == 1) && (autoConnectToFirstWiThrottleServer) ) {
-      debug_println("WiT Selection - only 1");
-      selectedWitServerIP = foundWitServersIPs[0];
-      selectedWitServerPort = foundWitServersPorts[0];
-      selectedWitServerName = foundWitServersNames[0];
-      witConnectionState = CONNECTION_STATE_SELECTED;
-    } else {
-      debug_println("WiT Selection required");
-      witConnectionState = CONNECTION_STATE_SELECTION_REQUIRED;
-    }
-  }
-}
-
-void selectWitServer(int selection) {
-  debug_print("selectWitServer() "); debug_println(selection);
-
-  if ((selection>=0) && (selection < foundWitServersCount)) {
-    witConnectionState = CONNECTION_STATE_SELECTED;
-    selectedWitServerIP = foundWitServersIPs[selection];
-    selectedWitServerPort = foundWitServersPorts[selection];
-    selectedWitServerName = foundWitServersNames[selection];
-    keypadUseType = KEYPAD_USE_OPERATION;
-  }
-}
-
-void connectWitServer() {
-  // Pass the delegate instance to wiThrottleProtocol
-  wiThrottleProtocol.setDelegate(&myDelegate);
-  #if WITHROTTLE_PROTOCOL_DEBUG == 0
-    wiThrottleProtocol.setLogStream(&Serial);
-    wiThrottleProtocol.setLogLevel(DEBUG_LEVEL);
-  #endif
-
-  debug_println("Connecting to the server...");
-  clearOledArray(); 
-  setAppNameInOledText(); 
-  writeBattery();
-  writeConnectingToWitService();
-  
-  startWaitForSelection = millis();
-
-  if (!client.connect(selectedWitServerIP, selectedWitServerPort)) {
-    debug_println(MSG_CONNECTION_FAILED);
-    writeConnectionToWitServiceFailed();
-    delay(5000);
-    
-    witConnectionState = CONNECTION_STATE_DISCONNECTED;
-    ssidConnectionState = CONNECTION_STATE_DISCONNECTED;
-    ssidSelectionSource = SSID_CONNECTION_SOURCE_LIST;
-    witServerIpAndPortChanged = true;
-
-  } else {
-    debug_print("Connected to server: ");   debug_println(selectedWitServerIP); debug_println(selectedWitServerPort);
-
-    // Pass the communication to WiThrottle. + Set the mimimum period between sent commands
-    wiThrottleProtocol.connect(&client, outboundCmdsMininumDelay);
-    debug_println("WiThrottle connected");
-
-    wiThrottleProtocol.setDeviceName(deviceName);  
-    wiThrottleProtocol.setDeviceID(String(deviceId));  
-    wiThrottleProtocol.setCommandsNeedLeadingCrLf(commandsNeedLeadingCrLf);
-    if (HEARTBEAT_ENABLED) {
-      wiThrottleProtocol.requireHeartbeat(true);
-    }
-
-    witConnectionState = CONNECTION_STATE_CONNECTED;
-    setLastServerResponseTime(true);
-
-    if (!hashShowsFunctionsInsteadOfKeyDefs) {
-      setMenuTextForOled(menu_menu);
-    } else {
-      setMenuTextForOled(menu_menu_hash_is_functions);
-    }
-    writeBattery();
-    writeConnectedToWitService();
-    // u8g2.sendBuffer();
-
-    keypadUseType = KEYPAD_USE_OPERATION;
-
-    doStartupCommands();
-  }
-}
-
-void enterWitServer() {
-  keypadUseType = KEYPAD_USE_ENTER_WITHROTTLE_SERVER;
-  if (witServerIpAndPortChanged) { // don't refresh the screen if nothing nothing has changed
-    debug_println("enterWitServer()");
-    clearOledArray(); 
-    setAppNameInOledText();
-    setMenuTextForOled(menu_select_wit_entry);
-    writeEnterWitServer();
-    witServerIpAndPortChanged = false;
-  }
-}
-
-void disconnectWitServer() {
-  debug_println("disconnectWitServer()");
-  for (int i=0; i<maxThrottles; i++) {
-    releaseAllLocos(i);
-  }
-  wiThrottleProtocol.disconnect();
-  debug_println("Disconnected from wiThrottle server\n");
-  clearOledArray();
-  writeDisconnectWitServer();
-  witConnectionState = CONNECTION_STATE_DISCONNECTED;
-  witServerIpAndPortChanged = true;
-}
-
-void witEntryAddChar(char key) {
-  if (witServerIpAndPortEntered.length() < 17) {
-    witServerIpAndPortEntered = witServerIpAndPortEntered + key;
-    debug_print("wit entered: ");
-    debug_println(witServerIpAndPortEntered);
-    buildWitEntry();
-    witServerIpAndPortChanged = true;
-  }
-}
-
-void witEntryDeleteChar(char key) {
-  if (witServerIpAndPortEntered.length() > 0) {
-    witServerIpAndPortEntered = witServerIpAndPortEntered.substring(0, witServerIpAndPortEntered.length()-1);
-    debug_print("wit deleted: ");
-    debug_println(witServerIpAndPortEntered);
-    buildWitEntry();
-    witServerIpAndPortChanged = true;
-  }
-}
-
-void ssidPasswordAddChar(char key) {
-  ssidPasswordEntered = ssidPasswordEntered + key;
-  debug_print("password entered: ");
-  debug_println(ssidPasswordEntered);
-  ssidPasswordChanged = true;
-  ssidPasswordCurrentChar = ssidPasswordBlankChar;
-}
-
-void ssidPasswordDeleteChar(char key) {
-  if (ssidPasswordEntered.length() > 0) {
-    ssidPasswordEntered = ssidPasswordEntered.substring(0, ssidPasswordEntered.length()-1);
-    debug_print("password char deleted: ");
-    debug_println(ssidPasswordEntered);
-    ssidPasswordChanged = true;
-    ssidPasswordCurrentChar = ssidPasswordBlankChar;
-  }
-}
-
-void buildWitEntry() {
-  debug_println("buildWitEntry()");
-  witServerIpAndPortConstructed = "";
-  for (int i=0; i < witServerIpAndPortEntered.length(); i++) {
-    if ( (i==3) || (i==6) || (i==9) ) {
-      witServerIpAndPortConstructed = witServerIpAndPortConstructed + ".";
-    } else if (i==12) {
-      witServerIpAndPortConstructed = witServerIpAndPortConstructed + ":";
-    }
-    witServerIpAndPortConstructed = witServerIpAndPortConstructed + witServerIpAndPortEntered.substring(i,i+1);
-  }
-  debug_print("wit Constructed: ");
-  debug_println(witServerIpAndPortConstructed);
-  if (witServerIpAndPortEntered.length() < 17) {
-    witServerIpAndPortConstructed = witServerIpAndPortConstructed + witServerIpAndPortEntryMask.substring(witServerIpAndPortConstructed.length());
-  }
-  debug_print("wit Constructed: ");
-  debug_println(witServerIpAndPortConstructed);
-
-  if (witServerIpAndPortEntered.length() == 17) {
-     selectedWitServerIP.fromString( witServerIpAndPortConstructed.substring(0,15));
-     selectedWitServerPort = witServerIpAndPortConstructed.substring(16).toInt();
-  }
-}
 
 // *********************************************************************************
 //   Non-Volatile storage functions
@@ -2439,15 +1457,38 @@ void doKeyPress(char key, bool pressed) {
           case '0': case '1': case '2': case '3': case '4':
             selectWitServer(key - '0');
             break;
-          case '#': // show ip address entry screen
-            witConnectionState = CONNECTION_STATE_ENTRY_REQUIRED;
-            buildWitEntry();
-            enterWitServer();
+          // case '#': // show ip address entry screen
+          //   witConnectionState = CONNECTION_STATE_ENTRY_REQUIRED;
+          //   buildWitEntry();
+          //   enterWitServer();
+          //   break;
+          case '#': { // next page or show ip address entry screen
+            bool nextPage = false;
+            if (foundWitServersCount > SCREEN_MAX_LINES_IN_MENU) {
+              if ( (page+1)*SCREEN_MAX_LINES_IN_MENU < foundWitServersCount ) {
+                page++;
+                nextPage = true;
+              // } else { // show ip address entry screen
+              //   page = 0; // reset the page count for later use
+              }
+            }
+            if (nextPage) {
+              showListOfWitServicesFound();
+            } else {
+              page = 0; // reset the page count for later use
+              witConnectionState = CONNECTION_STATE_ENTRY_REQUIRED;
+              buildWitEntry();
+              enterWitServer();
+            }
             break;
-          case '*': // refresh
+          }
+          case '*': // refresh. Start the browse again
             MDNS.begin("WiTcontroller");
+            resetMenu();
             witConnectionState = CONNECTION_STATE_DISCONNECTED;
+            writeBrowsingForWitServices();
             break;
+
           default:  // do nothing 
             break;
         }
@@ -3121,7 +2162,10 @@ void doMenuCommand(char menuItem) {
         changeNumberOfThrottles(false);
         break;
       }
-    case MENU_ITEM_DISCONNECT: { // disconnect   
+    case MENU_ITEM_DISCONNECT: { // disconnect
+        clearOledArray(); 
+        resetMenu();
+        lastOledScreen = last_oled_screen_wit_servers;
         if (witConnectionState == CONNECTION_STATE_CONNECTED) {
           witConnectionState = CONNECTION_STATE_DISCONNECTED;
           preferencesRead = false;
@@ -3132,6 +2176,8 @@ void doMenuCommand(char menuItem) {
         break;
       }
     case MENU_ITEM_OFF_SLEEP: { // sleep/off
+        clearOledArray();
+        resetMenu();
         deepSleepStart();
         break;
       }
@@ -3993,7 +3039,11 @@ void receivingServerInfoOled(int index, int maxExpected) {
 void setMenuTextForOled(int menuTextIndex) {
   debug_print("setMenuTextForOled(): ");
   debug_println(menuTextIndex);
-  oledTextMenuOptions = menu_text[menuTextIndex];
+  if (menuTextIndex<0) {
+    oledTextMenuOptions = "";
+  } else {
+    oledTextMenuOptions = menu_text[menuTextIndex];
+  }
   if (broadcastMessageText != "") {
     if (millis()-broadcastMessageTime < 10000) {
       oledTextMenuOptions = broadcastMessageText;
@@ -4079,7 +3129,8 @@ void deepSleepStart() {
 
 void deepSleepStart(int shutdownReason) {
   clearOledArray(); 
-  setAppNameInOledText(false);
+  setMenuTextForOled(menu_blank);
+  setAppNameInOledText(true);
  
   int delayPeriod = 2000;
   if (shutdownReason==SLEEP_REASON_INACTIVITY) {

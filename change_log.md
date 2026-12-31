@@ -9,6 +9,13 @@
 
 ## Versions
 
+### V1.127 (2026-12-31)
+
+- Separated the ssid loop, withrottle loop and the delegate code into separate .cpp files under src/wifi.
+- Deal with more WiThrottle servers than can fit on one page.
+- Fix some oddities in the Browse SSIDs page and Browse Wit Services page.
+- Fix some oddities in the Shutdown page.
+
 ### V1.126 (2026-12-28)
 
 - Needed to rethink how the include for the ...ui.cpp files would work due to a limitation on how the Arduino IDE deals with includes that reference defined values.  
@@ -446,12 +453,15 @@ This is not completely ready, so it is available, but I will not do a release ye
 
 - Sort out the scrolling in the two 'browsing' pages + the shutdown page
 - Remove the need to press '#' on the drop loco screen, if drop by index is enabled (the default)
-- Show the battery state on the connect screens
-- Use the encoder to select menu items
 - Speed button repeat (i.e. hold the keypad button down)
 - Deal with unexpected disconnects better
   - automatic attempt to reconnect
-- Keep a list of IP addresses and ports if mDNS doesn't provide any
+
+Nice to have
+
+- Show the battery state on the connect screens
 - Additional translation files
+- Use the encoder to select menu items
+- Keep a list of IP addresses and ports if mDNS doesn't provide any
 
 ----
