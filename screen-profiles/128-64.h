@@ -14,7 +14,7 @@
    #define SCREEN_MAX_COLUMNS 3
 
    #define SCREEN_LINE_APP_NAME 0
-   #define SCREEN_LINE_VERSION 7
+   // #define SCREEN_LINE_VERSION 7
 
    #define SCREEN_LINE_TITLE 0
 
@@ -78,6 +78,9 @@
 
    #define SCREEN_X_BATTERY 120  // right bottom, not left bottom
    #define SCREEN_Y_BATTERY 11
+
+   #define SCREEN_X_VERSION 64
+   #define SCREEN_Y_VERSION 10
 
    #define SCREEN_X_SPEED_STEP_MULTIPLIER 1
    #define SCREEN_Y_SPEED_STEP_MULTIPLIER 38

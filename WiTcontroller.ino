@@ -3013,8 +3013,8 @@ void setAppNameInOledText() {
 
 void setAppNameInOledText(bool showVersion) {
   oledText[SCREEN_LINE_APP_NAME] = appName; 
-  if (showVersion)
-    oledText[SCREEN_LINE_VERSION] = appVersion; 
+  // if (showVersion)
+  //   oledText[SCREEN_LINE_VERSION] = appVersion; 
 }
 
 void receivingServerInfoOled(int index, int maxExpected) {
@@ -3138,7 +3138,6 @@ void deepSleepStart(int shutdownReason) {
   } else if (shutdownReason==SLEEP_REASON_BATTERY) {
     delayPeriod = 10000;
   }
-  writeBattery();
   writeDeepSleepStart(shutdownReason);
   
   delay(delayPeriod);

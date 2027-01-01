@@ -38,6 +38,7 @@ void writeSpeed();
 void writeSpeedStepMultiplier();
 void writeGuestMode();
 void writeBattery();
+void writeVersion();
 void writeFunctions();
 
 void writeArray(bool isThreeColumns, bool isPassword);
@@ -46,6 +47,7 @@ void writeArray(bool isThreeColumns, bool isPassword, bool sendBuffer, bool draw
 void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine);
 void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine);
 void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll);
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll, bool showVersion);
 
 void writeDirectCommands();
 

@@ -15,7 +15,7 @@
    #define SCREEN_MAX_COLUMNS 1 // too narrow for 2 or 3 columns
 
    #define SCREEN_LINE_APP_NAME 0
-   #define SCREEN_LINE_VERSION 9
+   // #define SCREEN_LINE_VERSION 9
 
    #define SCREEN_LINE_TITLE 0
 
@@ -79,6 +79,9 @@
 
    #define SCREEN_X_BATTERY 60  // right bottom, not left bottom
    #define SCREEN_Y_BATTERY 109
+
+   #define SCREEN_X_VERSION 0
+   #define SCREEN_Y_VERSION 109
 
    #define SCREEN_X_SPEED_STEP_MULTIPLIER 1
    #define SCREEN_Y_SPEED_STEP_MULTIPLIER 98

@@ -20,6 +20,7 @@ extern int lastOledScreen;
 extern bool retrieveSsidAndPasswordPreference();
 
 extern void writeBattery();
+extern void writeVersion();
 extern void writeBrowsingForSsids();
 extern void writeNoFoundSsids();
 extern void writeEnterPassword();

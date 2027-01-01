@@ -46,7 +46,7 @@ void writeBrowsingForSsids() {
   setMenuTextForOled(menu_blank);
   oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SSIDS;
   oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeNoFoundSsids() {
@@ -54,7 +54,7 @@ void writeNoFoundSsids() {
   menuIsShowing = false;
   menuIsScrollingPossible = false;
   oledText[SCREEN_LINE_STATUS_FAIL] = MSG_NO_SSIDS_FOUND;
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeFoundSsids() {
@@ -79,7 +79,7 @@ void writeConnectingToSsid() {
   // oledText[SCREEN_LINE_SUB_STATUS] =  String(MSG_TRYING_TO_CONNECT) + " (" + String(dotCount) + ")";
   oledText[SCREEN_LINE_SUB_STATUS] =  String(MSG_TRYING_TO_CONNECT);
   oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeConnectedToSsid() {
@@ -87,21 +87,21 @@ void writeConnectedToSsid() {
   menuIsScrollingPossible = false;
   oledText[SCREEN_LINE_STATUS] = MSG_CONNECTED; 
   oledText[SCREEN_LINE_SUB_STATUS] = MSG_ADDRESS_LABEL + String(WiFi.localIP());
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeBonjourSetupFailed() {
   menuIsShowing = false;
   menuIsScrollingPossible = false;
   oledText[SCREEN_LINE_STATUS_FAIL] = MSG_BOUNJOUR_SETUP_FAILED;
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeConnectionToSsidFailed() {
   menuIsShowing = false;
   menuIsScrollingPossible = false;
   oledText[SCREEN_LINE_STATUS_FAIL] = MSG_CONNECTION_FAILED;
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 // -------------------------------------- //
@@ -114,7 +114,7 @@ void writeBrowsingForWitServices() {
   oledText[SCREEN_LINE_STATUS] = selectedSsid;   
   oledText[SCREEN_LINE_SUB_STATUS] = MSG_BROWSING_FOR_SERVICE;
   oledText[SCREEN_LINE_PROGRESS_DOTS] = getDots(dotCount);
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeBypassWitServiceBrowsing() {
@@ -128,7 +128,7 @@ void writeNoWitServicesFound() {
   menuIsShowing = false;
   menuIsScrollingPossible = false;
   oledText[SCREEN_LINE_STATUS_FAIL] = MSG_NO_SERVICES_FOUND;
-  writeArray(1, false, true, false, true, true, true);
+  writeArray(1, false, true, false, true, true, true, true);
 }
 
 void writeWitServicesFound() {
@@ -144,14 +144,14 @@ void writeConnectingToWitService() {
   oledText[SCREEN_LINE_STATUS] = "        " + selectedWitServerIP.toString() + " : " + String(selectedWitServerPort); 
   oledText[SCREEN_LINE_SUB_STATUS] = "        " + selectedWitServerName; 
   oledText[SCREEN_LINE_PROGRESS_DOTS] = MSG_CONNECTING;
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeConnectionToWitServiceFailed() {
   menuIsShowing = false;
   menuIsScrollingPossible = false;
   oledText[SCREEN_LINE_STATUS_FAIL] = MSG_CONNECTION_FAILED; 
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeConnectedToWitService() {
@@ -160,7 +160,7 @@ void writeConnectedToWitService() {
   oledText[SCREEN_LINE_STATUS] = "        " + selectedWitServerName; 
   oledText[SCREEN_LINE_SUB_STATUS] = MSG_CONNECTED; 
   oledText[SCREEN_LINE_PROGRESS_DOTS] = "";
-  writeArray(1, false, true, true, true, true, true);
+  writeArray(1, false, true, true, true, true, true, true);
 }
 
 void writeEnterWitServer() {
@@ -178,13 +178,13 @@ void writeDisconnectWitServer() {
 void writeAppStart() {
   setAppNameInOledText();
   oledText[SCREEN_LINE_STATUS] = MSG_START;
-  writeArray(false, false, true, true);
+  writeArray(false, false, true, true, true, true, true, true);
 }
 
 void writeReconnect() {
   setAppNameInOledText();
   oledText[SCREEN_LINE_STATUS] = MSG_DISCONNECTED;
-  writeArray(false, false);
+  writeArray(false, false, true, true, true, true, true, true);
 }
 
 // -------------------------------------- //
@@ -258,7 +258,7 @@ void writeEnterPassword() {
   oledText[SCREEN_LINE_QUESTION] = MSG_ENTER_PASSWORD;
   oledText[SCREEN_LINE_QUESTION_ENTRY] = tempSsidPasswordEntered;
   setMenuTextForOled(menu_enter_ssid_password);
-  writeArray(1, true, true, false, true, true);
+  writeArray(1, true, true, false, true, true, true, true);
 }
 
 void writeMenu(String soFar, bool primeMenu) {
@@ -550,6 +550,7 @@ void writeGuestMode() {
 
 void writeBattery() {
   // debug_print("writeBattery(): time: "); debug_println(lastBatteryCheckTime);
+  
   if ( (useBatteryTest) && (showBatteryTest!=NONE) && (lastBatteryCheckTime>0)) {
     if (BATTERY_SHOW_RANDOM_TEST_VALUE) {  // for testing only
       lastBatteryTestValue = random(0,100);
@@ -577,6 +578,14 @@ void writeBattery() {
       }
     }
   }
+}
+
+void writeVersion() {
+  // debug_println("writeVersion():");
+
+  u8g2.setFont(FONT_DEFAULT);
+  u8g2.setDrawColor(1);
+  u8g2.drawStr(SCREEN_X_VERSION,SCREEN_Y_VERSION, String(appVersion).c_str());
 }
 
 void writeFunctions() {
@@ -621,6 +630,10 @@ void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool draw
 }
 
 void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll) {
+  writeArray(numberOfColumns, isPassword, sendBuffer, drawTopLine, scrollItems, ScrollTopLine, forceScroll, false);
+}
+
+void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool drawTopLine, bool scrollItems, bool ScrollTopLine, bool forceScroll, bool showVersion) {
   // debug_println("Start writeArray()");
   u8g2.clearBuffer();					// clear the internal memory
 
@@ -747,6 +760,7 @@ void writeArray(int numberOfColumns, bool isPassword, bool sendBuffer, bool draw
     u8g2.drawHLine(SCREEN_X_TOP_LINE,SCREEN_Y_TOP_LINE,SCREEN_WIDTH-1);
     writeBattery();
   }
+  if (showVersion) writeVersion();
 
   // bottom line
   u8g2.drawHLine(SCREEN_X_BOTTOM_LINE,SCREEN_Y_BOTTOM_LINE,SCREEN_WIDTH-1);

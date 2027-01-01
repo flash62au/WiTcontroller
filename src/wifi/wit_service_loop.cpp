@@ -8,7 +8,7 @@
 #include "my_delegate.h"
 #include "wit_service_loop.h"
 #include "../../WiTcontroller.h"
-// #include "../../config_buttons.h"
+#include "../../config_buttons.h"
 #include "../../config_network.h"
 #include "../../static.h"
 
@@ -51,7 +51,6 @@ void browseWitService() {
 
     debug_printf("Browsing for service _%s._%s.local. on %s ... ", service, proto, selectedSsid.c_str());
     clearOledArray();
-    writeBattery();
     resetMenuScrollingRefreshCounters();
     writeBrowsingForWitServices();
     startWaitForSelection = millis();
@@ -83,7 +82,6 @@ void browseWitService() {
       dotTime = millis();
       dotCount++;
       debug_print(".");
-      writeBattery();
       writeBrowsingForWitServices();
       checkMenuScrollingRefreshCounters();
     }
@@ -164,7 +162,6 @@ void browseWitService() {
   }
 
   if (foundWitServersCount == 0) {
-    writeBattery();
     writeNoWitServicesFound();
     debug_println(oledText[SCREEN_LINE_STATUS]);
     delay(1000);
@@ -178,7 +175,8 @@ void browseWitService() {
 }
 
 void showListOfWitServicesFound() {
-  debug_print(noOfWitServices);  debug_println(MSG_SERVICES_FOUND);
+  debug_println("showListOfWitServicesFound(): " + String(noOfWitServices) + " :" 
+  + MSG_SERVICES_FOUND + " Max Menu Lines:  " + String(SCREEN_MAX_LINES_IN_MENU));
   
   lastOledScreen = last_oled_screen_wit_servers;
   menuIsShowing = true;
@@ -241,8 +239,7 @@ void connectWitServer() {
 
   debug_println("Connecting to the server...");
   clearOledArray(); 
-  setAppNameInOledText(); 
-  writeBattery();
+  setAppNameInOledText(true);
   writeConnectingToWitService();
   
   startWaitForSelection = millis();
@@ -282,7 +279,6 @@ void connectWitServer() {
       setMenuTextForOled(menu_menu_hash_is_functions);
     }
 
-    writeBattery();
     writeConnectedToWitService();
     // u8g2.sendBuffer();
 
@@ -297,7 +293,7 @@ void enterWitServer() {
   if (witServerIpAndPortChanged) { // don't refresh the screen if nothing nothing has changed
     debug_println("enterWitServer()");
     clearOledArray(); 
-    setAppNameInOledText();
+    setAppNameInOledText(true);
     setMenuTextForOled(menu_select_wit_entry);
     writeEnterWitServer();
     witServerIpAndPortChanged = false;

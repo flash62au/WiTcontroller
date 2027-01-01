@@ -25,6 +25,7 @@ extern int maxThrottles;
 extern String witServerIpAndPortEntryMask;
 
 extern void writeBattery();
+extern void writeVersion();
 extern void writeBrowsingForWitServices();
 extern void writeBypassWitServiceBrowsing();
 extern void writeWitServicesFound();

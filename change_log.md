@@ -9,6 +9,11 @@
 
 ## Versions
 
+### V1.128 (2027-01-01)
+
+- Bug fix for the missing display of the version number.  This also improves how/when writeBattery() is called.
+- Bug fix for the vertical oLED format not working out the number of lines in the menu correctly in the SSID and WiT loops
+
 ### V1.127 (2026-12-31)
 
 - Separated the ssid loop, withrottle loop and the delegate code into separate .cpp files under src/wifi.

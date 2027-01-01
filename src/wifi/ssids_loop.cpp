@@ -7,7 +7,7 @@
 
 #include "ssids_loop.h"
 #include "../../WiTcontroller.h"
-// #include "../../config_buttons.h"
+#include "../../config_buttons.h"
 #include "../../config_network.h"
 #include "../../static.h"
 
@@ -42,8 +42,7 @@ void browseSsids() { // show the found SSIDs
 
   debug_println("Browsing for ssids");
   clearOledArray(); 
-  setAppNameInOledText();
-  writeBattery();
+  setAppNameInOledText(true);
   dotCount = 0;
   resetMenuScrollingRefreshCounters();
   writeBrowsingForSsids();
@@ -78,7 +77,6 @@ void browseSsids() { // show the found SSIDs
       dotTime = millis();
       dotCount++;
       debug_print(".");
-      writeBattery();
       writeBrowsingForSsids();
       checkMenuScrollingRefreshCounters();
     }
@@ -310,7 +308,6 @@ void showListOfSsids() {
   setAppNameInOledText(); 
 
   if (maxSsids == 0) {
-    writeBattery();
     writeNoFoundSsids();
     debug_println(MSG_NO_SSIDS_FOUND);
   
@@ -367,8 +364,7 @@ void selectSsid(int selection) {
 void connectSsid() {
   debug_println("Connecting to ssid...");
   clearOledArray(); 
-  setAppNameInOledText();
-  writeBattery();
+  setAppNameInOledText(true);
 
   double startTime = millis();
   double nowTime = startTime;
@@ -379,9 +375,8 @@ void connectSsid() {
   if (selectedSsid.length()>0) {
     debug_print("Trying Network "); debug_println(cSsid);
     clearOledArray(); 
-    setAppNameInOledText(); 
+    setAppNameInOledText(true); 
     for (int i = 0; i < 3; ++i) {  // Try three times
-      writeBattery();
       writeConnectingToSsid();
 
       nowTime = startTime;
@@ -394,7 +389,6 @@ void connectSsid() {
       while ( (WiFi.status() != WL_CONNECTED) 
             && ((nowTime-startTime) <= SSID_CONNECTION_TIMEOUT) ) { // wait for X seconds to see if the connection worked
         if (millis() > tempTimer + 250) {
-          writeBattery();
           writeConnectingToSsid();
           checkMenuScrollingRefreshCounters();
           dotCount++;
@@ -415,7 +409,6 @@ void connectSsid() {
     debug_println("");
     if (WiFi.status() == WL_CONNECTED) {
       debug_print("Connected. IP address: "); debug_println(WiFi.localIP());
-      writeBattery();
       writeConnectedToSsid();
       // ssidConnected = true;
       ssidConnectionState = CONNECTION_STATE_CONNECTED;
@@ -424,7 +417,6 @@ void connectSsid() {
       // setup the bonjour listener
       if (!MDNS.begin("WiTcontroller")) {
         debug_println("Error setting up MDNS responder!");
-        writeBattery();
         writeBonjourSetupFailed();
         delay(2000);
         ssidConnectionState = CONNECTION_STATE_DISCONNECTED;
@@ -434,7 +426,8 @@ void connectSsid() {
 
     } else {
       debug_println(MSG_CONNECTION_FAILED);
-      writeBattery();
+      // writeVersion();
+      // writeBattery();
       writeConnectionToSsidFailed();
       delay(2000);
       
